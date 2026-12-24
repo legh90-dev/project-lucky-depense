@@ -1,10 +1,29 @@
-/** 게임 밸런스 수치. 기획 조정은 이 파일에서 한다. */
+/** 게임 밸런스 수치. 기획 조정은 이 파일에서 한다. (영웅·몬스터·웨이브 개별 수치는 data/) */
 export const BALANCE = {
   kingdomMaxHp: 100,
   startWave: 1,
+  finalWave: 20,
+  bossEvery: 5,
+  /** 첫 웨이브 전 준비 시간(초) */
+  firstPrepareSeconds: 10,
+  /** 웨이브 사이 준비 시간(초) */
+  prepareSeconds: 5,
+  /** 웨이브마다 체력에 곱해지는 배율 */
+  hpGrowth: 1.2,
+  bossHpGrowth: 1.19,
+  /** 이 웨이브 이후로는 상위 등급 영웅의 성장에 맞춰 체력이 추가로 증가한다 */
+  lateWave: 9,
+  lateHpBonus: 0.42,
+  /** 치명타 피해 배율 */
+  critMultiplier: 2,
+  /** 지원 효과 중첩 상한 */
+  maxAttackBonus: 0.48,
+  maxGuard: 0.5,
+  /** 보스에게는 감속이 절반만 적용된다 */
+  bossSlowResist: 0.5,
   startGold: 200,
   summonCost: 20,
-  /** 임시: 전투 보상이 구현되기 전까지 사용하는 초당 골드 수입 */
+  /** 임시 자동 골드 수입 */
   goldPerSecond: 5,
   boardCols: 3,
   boardRows: 3,

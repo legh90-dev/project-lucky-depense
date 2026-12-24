@@ -1,3 +1,4 @@
+import { MONSTERS } from '../data/monsters';
 import { HEROES } from '../data/heroes';
 
 export interface ImageAsset {
@@ -8,6 +9,7 @@ export interface ImageAsset {
   svgSize?: { width: number; height: number };
 }
 
+export const monsterTexture = (monsterId: string): string => `monster-${monsterId}`;
 export const heroTexture = (heroId: string): string => `hero-${heroId}`;
 
 /**
@@ -19,22 +21,39 @@ const HERO_IMAGE_PATHS: Record<string, string> = {
   squire: 'assets/heroes/squire.svg',
   archer: 'assets/heroes/archer.svg',
   apprentice: 'assets/heroes/apprentice.svg',
-  lancer: 'assets/heroes/lancer.svg',
-  priest: 'assets/heroes/priest.svg',
+  bomber: 'assets/heroes/bomber.svg',
+  paladin: 'assets/heroes/paladin.svg',
   assassin: 'assets/heroes/assassin.svg',
-  pyromancer: 'assets/heroes/pyromancer.svg',
+  frostmage: 'assets/heroes/frostmage.svg',
   dragonknight: 'assets/heroes/dragonknight.svg',
 };
 
+/** 몬스터는 오른쪽을 바라보는 정사각형 이미지를 기준으로 한다. (왼쪽으로 갈 때 자동 반전) */
+const MONSTER_IMAGE_PATHS: Record<string, string> = {
+  slime: 'assets/monsters/slime.svg',
+  bat: 'assets/monsters/bat.svg',
+  goblin: 'assets/monsters/goblin.svg',
+  skeleton: 'assets/monsters/skeleton.svg',
+  golem: 'assets/monsters/golem.svg',
+  demonlord: 'assets/monsters/demonlord.svg',
+};
+
 export const IMAGE_ASSETS: readonly ImageAsset[] = [
-  { key: 'bg-field', path: 'assets/background/field.svg', svgSize: { width: 1080, height: 3000 } },
+  { key: 'bg-field', path: 'assets/background/field.svg', svgSize: { width: 1080, height: 3400 } },
   { key: 'bg-castle', path: 'assets/background/castle.svg', svgSize: { width: 900, height: 600 } },
+  { key: 'bg-wall', path: 'assets/background/wall.svg', svgSize: { width: 1032, height: 150 } },
+  { key: 'bg-portal', path: 'assets/background/portal.svg', svgSize: { width: 160, height: 200 } },
   { key: 'icon-coin', path: 'assets/ui/coin.svg', svgSize: { width: 96, height: 96 } },
   { key: 'icon-heart', path: 'assets/ui/heart.svg', svgSize: { width: 96, height: 96 } },
   { key: 'icon-summon', path: 'assets/ui/summon.svg', svgSize: { width: 96, height: 96 } },
   ...HEROES.map((hero) => ({
     key: heroTexture(hero.id),
     path: HERO_IMAGE_PATHS[hero.id] ?? `assets/heroes/${hero.id}.png`,
-    svgSize: { width: 320, height: 320 },
+    svgSize: { width: 256, height: 256 },
+  })),
+  ...Object.keys(MONSTERS).map((id) => ({
+    key: monsterTexture(id),
+    path: MONSTER_IMAGE_PATHS[id] ?? `assets/monsters/${id}.png`,
+    svgSize: { width: 240, height: 240 },
   })),
 ];

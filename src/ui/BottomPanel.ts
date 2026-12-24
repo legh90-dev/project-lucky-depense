@@ -4,7 +4,7 @@ import { BOTTOM_PANEL_HEIGHT, GAME_WIDTH, SCREEN_MARGIN } from '../config/layout
 import type { GameSession } from '../core/GameSession';
 import { GRADES } from '../data/grades';
 import { Button } from './Button';
-import { COLOR, addText, cssColor, drawPanel, shade } from './theme';
+import { COLOR, addText, bake, cssColor, drawPanel, shade } from './theme';
 
 interface Handlers {
   onSummon: () => void;
@@ -26,25 +26,26 @@ export class BottomPanel extends Phaser.GameObjects.Container {
 
   constructor(scene: Phaser.Scene, handlers: Handlers) {
     super(scene, 0, 0);
-    const bg = scene.add.graphics();
-    drawPanel(bg, SCREEN_MARGIN, 0, GAME_WIDTH - SCREEN_MARGIN * 2, BOTTOM_PANEL_HEIGHT, 44, COLOR.panel, { gloss: 0 });
-    bg.fillStyle(COLOR.cream).fillRoundedRect(48, 24, GAME_WIDTH - 96, 164, 28);
-    bg.fillStyle(0x241c48).fillRoundedRect(48, 212, 350, 164, 28);
+    const bg = scene.add.image(0, -8, bake(scene, 'bottom-panel', 0, -8, GAME_WIDTH, BOTTOM_PANEL_HEIGHT + 16, (g) => {
+      drawPanel(g, SCREEN_MARGIN, 0, GAME_WIDTH - SCREEN_MARGIN * 2, BOTTOM_PANEL_HEIGHT, 44, COLOR.panel, { gloss: 0 });
+      g.fillStyle(COLOR.cream).fillRoundedRect(48, 20, GAME_WIDTH - 96, 156, 28);
+      g.fillStyle(0x241c48).fillRoundedRect(48, 194, 350, 152, 28);
+    })).setOrigin(0);
 
-    this.hint = addText(scene, GAME_WIDTH / 2, 106, '', 40, '#6b5a70').setOrigin(0.5).setAlign('center');
+    this.hint = addText(scene, GAME_WIDTH / 2, 98, '', 40, '#6b5a70').setOrigin(0.5).setAlign('center');
 
-    this.gradeText = addText(scene, 76, 36, '', 36);
-    this.nameText = addText(scene, 76, 78, '', 46, '#3a2438');
-    this.statText = addText(scene, 76, 134, '', 32, '#6b5a70');
-    this.mergeButton = new Button(scene, 696, 106, { width: 232, height: 132, color: 0x9b5cf0, fontSize: 44, onClick: handlers.onMerge });
-    this.sellButton = new Button(scene, 920, 106, { width: 184, height: 132, color: 0xe88a3c, fontSize: 40, onClick: handlers.onSell });
+    this.gradeText = addText(scene, 76, 26, '', 36);
+    this.nameText = addText(scene, 76, 66, '', 46, '#3a2438');
+    this.statText = addText(scene, 76, 122, '', 32, '#6b5a70');
+    this.mergeButton = new Button(scene, 696, 98, { width: 232, height: 128, color: 0x9b5cf0, fontSize: 44, onClick: handlers.onMerge });
+    this.sellButton = new Button(scene, 920, 98, { width: 184, height: 128, color: 0xe88a3c, fontSize: 40, onClick: handlers.onSell });
     this.info = scene.add.container(0, 0, [this.gradeText, this.nameText, this.statText, this.mergeButton, this.sellButton]);
 
-    const coin = scene.add.image(116, 272, 'icon-coin').setDisplaySize(92, 92);
-    this.goldText = addText(scene, 176, 272, '', 62, '#ffe27a').setOrigin(0, 0.5);
-    const income = addText(scene, 223, 344, `초당 +${BALANCE.goldPerSecond} 골드`, 34, '#cfc6ff').setOrigin(0.5);
+    const coin = scene.add.image(116, 246, 'icon-coin').setDisplaySize(92, 92);
+    this.goldText = addText(scene, 176, 246, '', 62, '#ffe27a').setOrigin(0, 0.5);
+    const income = addText(scene, 223, 314, `초당 +${BALANCE.goldPerSecond} 골드`, 34, '#cfc6ff').setOrigin(0.5);
 
-    this.summonButton = new Button(scene, 726, 294, { width: 608, height: 164, color: 0xffa91f, fontSize: 70, onClick: handlers.onSummon });
+    this.summonButton = new Button(scene, 726, 270, { width: 608, height: 150, color: 0xffa91f, fontSize: 70, onClick: handlers.onSummon });
     this.summonButton.label.setText('영웅 소환').setX(26).setY(-32);
     const crystal = scene.add.image(-222, -6, 'icon-summon').setDisplaySize(112, 112);
     const costCoin = scene.add.image(-24, 40, 'icon-coin').setDisplaySize(50, 50);
@@ -67,9 +68,10 @@ export class BottomPanel extends Phaser.GameObjects.Container {
       return;
     }
     const grade = GRADES[hero.grade];
+    const bonus = session.aura.attackBonus;
     this.gradeText.setText(`${grade.label} · ${hero.role}`).setColor(cssColor(shade(grade.color, 0.72)));
     this.nameText.setText(hero.name);
-    this.statText.setText(`공격 ${hero.attack}  속도 ${hero.attacksPerSecond.toFixed(1)}  사거리 ${hero.range}`);
+    this.statText.setText(`공격 ${hero.attack}${bonus ? `(+${Math.round(bonus * 100)}%)` : ''}  속도 ${hero.attacksPerSecond.toFixed(1)}  사거리 ${(hero.range / 100).toFixed(1)}`);
     this.mergeButton.setEnabledLook(session.canMerge(selected!));
     this.mergeButton.label.setText(
       grade.next ? `합성\n${Math.min(session.countOf(hero.id), BALANCE.mergeCount)} / ${BALANCE.mergeCount}` : '최고\n등급',

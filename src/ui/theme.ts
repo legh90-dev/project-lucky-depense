@@ -23,6 +23,23 @@ export function addText(
   return text;
 }
 
+/**
+ * 움직이지 않는 도형을 텍스처로 한 번만 그려 둔다. (Graphics 는 매 프레임 다시 계산되어 모바일에서 무겁다)
+ * draw 는 (x, y)~(x+w, y+h) 영역에 그리고, 반환값은 텍스처 키다. 같은 키는 재사용한다.
+ */
+export function bake(
+  scene: Phaser.Scene, key: string, x: number, y: number, w: number, h: number, draw: (g: Phaser.GameObjects.Graphics) => void,
+): string {
+  if (!scene.textures.exists(key)) {
+    const g = scene.make.graphics({}, false);
+    g.translateCanvas(-x, -y);
+    draw(g);
+    g.generateTexture(key, Math.ceil(w), Math.ceil(h));
+    g.destroy();
+  }
+  return key;
+}
+
 /** 외곽선·아랫면 두께·윗면 광택이 있는 카툰풍 패널 */
 export function drawPanel(
   g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, r: number,

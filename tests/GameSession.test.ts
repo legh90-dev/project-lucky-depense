@@ -7,7 +7,7 @@ import { HEROES, heroesOfGrade } from '../src/data/heroes';
 /** 주어진 값을 순서대로 돌려주고, 다 쓰면 0(일반 등급 첫 영웅)을 반환 */
 const seq = (...values: number[]) => () => values.shift() ?? 0;
 const fill = (s: GameSession, n: number) => {
-  s.tick(1000);
+  s.earn(5000);
   for (let i = 0; i < n; i++) expect(s.summon().ok).toBe(true);
 };
 
@@ -46,7 +46,7 @@ describe('소환', () => {
   it('실제 난수로도 등급 분포가 설정 확률에 가깝다', () => {
     const s = new GameSession();
     const n = 20000, seen: Record<string, number> = {};
-    s.tick(n * 10);
+    s.earn(n * BALANCE.summonCost);
     for (let i = 0; i < n; i++) {
       const r = s.summon();
       if (!r.ok) throw new Error(r.reason);
@@ -115,11 +115,11 @@ describe('골드·HP·웨이브', () => {
     const s = new GameSession(seq());
     const fn = vi.fn();
     const off = s.onChange(fn);
+    s.damageKingdom(30);
     s.damageKingdom(9999);
-    s.advanceWave();
-    expect([s.hp, s.wave, fn.mock.calls.length]).toEqual([0, 2, 2]);
+    expect([s.hp, s.phase, fn.mock.calls.length]).toEqual([0, 'lost', 2]);
     off();
-    s.advanceWave();
+    s.earn(1);
     expect(fn).toHaveBeenCalledTimes(2);
   });
 });

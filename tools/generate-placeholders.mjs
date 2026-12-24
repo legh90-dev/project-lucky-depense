@@ -83,19 +83,20 @@ hero({
 });
 
 hero({
-  id: 'lancer', eye: '#3d6fc0', cloth: '#d9e4ee', clothDark: '#aebfd0', trim: '#3c6fc4', boots: '#8fa3b8',
+  id: 'paladin', eye: '#3d6fc0', cloth: '#e8eef5', clothDark: '#b7c6d6', trim: '#f2b93b', boots: '#8fa3b8',
   behind: `<path d="M92 160q-26 40-22 68 58 18 116 0 4-28-22-68z" fill="#3c6fc4" ${S}/>`,
-  hair: bangs('#4a4f78', '#8b92c4'),
-  head: `<path d="M60 104Q56 30 128 28t68 76l-14 8q-2-30-14-38H88q-12 8-14 38z" fill="#dfe9f2" ${S}/><path d="M150 32q40 14 38 66l-8 6q-2-46-30-72z" fill="#b4c5d6"/><path d="M128 28q-2 24-10 46h20q-8-22-10-46z" fill="#f2b93b" ${T}/><path d="M124 30q-6-30 30-28 34 4 40 34-24-16-44-4-14 6-26-2z" fill="#4b86e4" ${S}/>`,
-  front: `<path d="M196 238V66" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M196 238V66" stroke="#f0d9a0" stroke-width="6" stroke-linecap="round"/><path d="M196 14l17 40-17 18-17-18z" fill="#eef6fc" ${S}/><path d="M196 18v50l14-14z" fill="#b9cbdc"/><path d="M182 76h28l-6 12h-16z" fill="#3c6fc4" ${T}/>`,
+  hair: bangs('#f3d487', '#fff3c8'),
+  head: `<path d="M60 104Q56 30 128 28t68 76l-14 8q-2-30-14-38H88q-12 8-14 38z" fill="#eef4fa" ${S}/><path d="M150 32q40 14 38 66l-8 6q-2-46-30-72z" fill="#b4c5d6"/><path d="M128 24q-3 26-11 50h22q-8-24-11-50z" fill="#f2b93b" ${T}/><path d="M62 74Q30 62 32 26q14 22 40 26zM194 74q32-12 30-48-14 22-40 26z" fill="#fff" ${S}/>`,
+  front: `<path d="M203 238V112" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M203 238V112" stroke="#b57a48" stroke-width="7" stroke-linecap="round"/><g transform="translate(10 6)"><rect x="160" y="74" width="66" height="44" rx="9" fill="#dfe9f2" ${S}/><path d="M176 77h12v38h-12zM200 77h12v38h-12z" fill="#f2b93b"/></g>
+    <path d="M26 158q28 2 38-12 12 14 40 12 4 54-39 74-43-20-39-74z" fill="#4b86e4" ${S}/><path d="M65 146q12 14 39 12 4 54-39 74z" fill="#3465b8"/><path d="M65 164v50M46 184h38" stroke="#ffe08a" stroke-width="11" stroke-linecap="round"/>`,
 });
 
 hero({
-  id: 'priest', eye: '#e08a2c', cloth: '#fffaf0', clothDark: '#e6dcc8', trim: '#f2b93b', boots: '#d9b26a',
-  behind: `<path d="M64 96q-24 60-6 106 30 10 40-14V96zM192 96q24 60 6 106-30 10-40-14V96z" fill="#ffc9d6" ${S}/>`,
-  hair: bangs('#ffc9d6', '#fff0f4'),
-  head: `<ellipse cx="128" cy="18" rx="40" ry="10" fill="none" stroke="${INK}" stroke-width="13"/><ellipse cx="128" cy="18" rx="40" ry="10" fill="none" stroke="#ffd95e" stroke-width="6"/><path d="M58 100Q52 36 128 34t70 66q-14-38-70-42-56 4-70 42z" fill="#fffaf0" ${S}/><path d="M66 78q20-22 62-22t62 22" fill="none" stroke="#f2b93b" stroke-width="5"/>${star(128, 52, 13, '#ffd95e')}`,
-  front: `<path d="M64 236V128" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M64 236V128" stroke="#ffe39a" stroke-width="6" stroke-linecap="round"/><circle cx="64" cy="106" r="23" fill="#fff6d0" ${S}/>${star(64, 106, 16, '#ffc93c')}`,
+  id: 'bomber', eye: '#8a5a2c', cloth: '#ef8f3c', clothDark: '#c96f26', trim: '#5a4a72', boots: '#5a4636',
+  hair: bangs('#5f4636', '#93705a') + `<path d="M70 108q-10 22-2 44l14-10zM186 108q10 22 2 44l-14-10z" fill="#5f4636" ${S}/>`,
+  head: `<path d="M58 88Q58 26 128 24t70 64q-34-16-70-16T58 88z" fill="#c9854a" ${S}/><path d="M150 28q44 12 46 58-16-8-30-10 0-30-16-48z" fill="#a56632"/><circle cx="102" cy="58" r="19" fill="#8fe0ff" ${S}/><circle cx="154" cy="58" r="19" fill="#8fe0ff" ${S}/><path d="M94 54q4-8 11-7M146 54q4-8 11-7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+  front: `<circle cx="74" cy="192" r="34" fill="#443f5c" ${S}/><path d="M54 182q6-14 20-15" fill="none" stroke="#9a94c0" stroke-width="7" stroke-linecap="round"/><rect x="62" y="148" width="24" height="16" rx="4" fill="#6d6690" ${T}/><path d="M74 148q0-18-20-18" fill="none" stroke="#e6cfa0" stroke-width="6" stroke-linecap="round"/>${star(48, 130, 14, '#ffc93c')}
+    <g transform="translate(192 198)"><circle r="19" fill="#443f5c" ${S}/><path d="M-9-6q4-6 10-6" fill="none" stroke="#9a94c0" stroke-width="5" stroke-linecap="round"/><path d="M4-20q2-10 10-12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></g>`,
 });
 
 hero({
@@ -108,13 +109,13 @@ hero({
     <g transform="matrix(-1 0 0 1 256 0)"><path d="M72 194L36 214q-14 4-20-6 18 2 30-14l22-14z" fill="#e6d4ff" ${S}/><path d="M66 180l14 26" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M66 180l14 26" stroke="#c44b8c" stroke-width="5" stroke-linecap="round"/></g>`,
 });
 
-const flame = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 26c-22 0-28-18-18-32 4 6 8 6 8 0-2-14 8-24 16-30-2 16 18 22 18 40C24 18 14 26 0 26z" fill="#ff6a2b" ${S}/><path d="M1 22c-12 0-15-10-7-20 2 6 6 4 6-4 8 6 12 11 11 16 0 5-4 8-10 8z" fill="#ffd84a"/></g>`;
+const flake = (x, y, r) => `<g transform="translate(${x} ${y})" stroke-linecap="round" fill="none">${[[INK, 11], ['#eafcff', 5]].map(([c, w]) => `<path d="${[0, 60, 120].map((a) => { const k = (a * Math.PI) / 180, px = (r * Math.cos(k)).toFixed(1), py = (r * Math.sin(k)).toFixed(1); return `M${-px} ${-py}L${px} ${py}`; }).join('')}" stroke="${c}" stroke-width="${w}"/>`).join('')}</g>`;
 hero({
-  id: 'pyromancer', eye: '#e8622a', cloth: '#d8433a', clothDark: '#a92f34', trim: '#ffc247', boots: '#6e2a35',
-  behind: `<path d="M62 96q-40 40-24 104 14-6 18-18 6 20 24 26 14-30 12-60zM194 96q40 40 24 104-14-6-18-18-6 20-24 26-14-30-12-60z" fill="#ff7a3c" ${S}/>`,
-  hair: bangs('#ff7a3c', '#ffc27a') + `<path d="M84 50Q70 26 84 6q8 16 22 16-2-14 14-22 4 18 20 20 6-10 20-12-4 16 12 42-44-22-88 0z" fill="#ff7a3c" ${S}/><path d="M102 40q-4-10 2-16 12 8 20-6 10 14 24 6-2 8 2 16-24-8-48 0z" fill="#ffd05a"/>`,
-  head: `<path d="M72 80q56-26 112 0" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M72 80q56-26 112 0" fill="none" stroke="#ffc247" stroke-width="6" stroke-linecap="round"/><path d="M128 54l12 14-12 16-12-16z" fill="#ff4d5e" ${T}/>`,
-  front: flame(60, 172, 1.05) + flame(198, 172, 1.05),
+  id: 'frostmage', eye: '#2f8fd8', cloth: '#5cb8ec', clothDark: '#3a93cc', trim: '#ffffff', boots: '#4a6fa8',
+  behind: `<path d="M62 96q-32 50-18 112 24 8 38-12V96zM194 96q32 50 18 112-24 8-38-12V96z" fill="#eaf4ff" ${S}/>`,
+  hair: bangs('#eaf4ff', '#ffffff'),
+  head: `<path d="M72 72l-6-34 26 18 10-38 26 32 26-32 10 38 26-18-6 34q-56-22-112 0z" fill="#8fe6ff" ${S}/><path d="M128 40l10 14-10 14-10-14z" fill="#3a93f0" ${T}/><path d="M74 72q54-20 108 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+  front: `<path d="M192 236V132" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M192 236V132" stroke="#a8d8f8" stroke-width="6" stroke-linecap="round"/><path d="M192 72l24 30-24 34-24-34z" fill="#7fe0ff" ${S}/><path d="M192 72l24 30h-24z" fill="#d8f8ff"/>${flake(58, 186, 20)}`,
 });
 
 hero({
@@ -137,22 +138,20 @@ const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><elli
 let deco = '', seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 for (let i = 0; i < 90; i++) {
-  const x = Math.round(rnd() * 1080), y = Math.round(960 + rnd() * 1980);
-  if (x > 330 && x < 750) continue; // 길 위에는 장식을 두지 않는다
+  const x = Math.round(rnd() * 1080), y = Math.round(960 + rnd() * 2380);
   deco += rnd() < 0.7
     ? `<path d="M${x} ${y}q-4-16-12-20M${x} ${y}q0-18 2-26M${x} ${y}q6-14 14-18" fill="none" stroke="#5aa84e" stroke-width="5" stroke-linecap="round"/>`
     : `<g fill="${rnd() < 0.5 ? '#fff' : '#ffd0e0'}"><circle cx="${x - 7}" cy="${y}" r="6"/><circle cx="${x + 7}" cy="${y}" r="6"/><circle cx="${x}" cy="${y - 7}" r="6"/><circle cx="${x}" cy="${y + 7}" r="6"/><circle cx="${x}" cy="${y}" r="5" fill="#ffc93c"/></g>`;
 }
-save('background/field.svg', svg(1080, 3000, `
+save('background/field.svg', svg(1080, 3400, `
   <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb4f0"/><stop offset="1" stop-color="#d8f4ff"/></linearGradient>
   <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ddb6c"/><stop offset=".4" stop-color="#74c25c"/><stop offset="1" stop-color="#58a951"/></linearGradient></defs>
   <rect width="1080" height="1000" fill="url(#s)"/>
   ${cloud(90, 330, 1.1)}${cloud(800, 260, 1.3)}${cloud(420, 520, 0.8, 0.8)}${cloud(860, 640, 0.9, 0.85)}${cloud(60, 690, 0.8, 0.8)}
   <path d="M0 900L0 800 150 690 260 770 400 640 560 780 700 660 860 790 980 700 1080 770V900z" fill="#9cc9ea"/><path d="M150 690l-46 34 34-4 20 16 24-10 20 6zM400 640l-52 48 34-6 22 18 26-14 26 6zM700 660l-46 42 32-4 20 14 24-12 24 4z" fill="#f4fbff"/>
   <path d="M0 860Q180 760 400 850T800 830t280 30V960H0z" fill="#7cc97a"/>
-  <path d="M0 900Q260 850 540 890t540-6V3000H0z" fill="url(#g)"/>
-  <path d="M470 890h140q30 200 110 420v1690H360V1310q80-220 110-420z" fill="#ecd3a0"/><path d="M470 890h14q-30 200-104 420v1690h-20V1310q80-220 110-420z" fill="#d6b67e"/><path d="M596 890h14q30 200 110 420v1690h-20V1310q-74-220-104-420z" fill="#d6b67e"/>
-  ${deco}${tree(70, 930, 1)}${tree(180, 905, 0.75)}${tree(1010, 930, 1)}${tree(905, 905, 0.75)}`));
+  <path d="M0 900Q260 850 540 890t540-6V3400H0z" fill="url(#g)"/>
+  ${deco}${tree(300, 905, 0.6)}${tree(400, 896, 0.45)}${tree(690, 896, 0.45)}${tree(1010, 912, 0.7)}${tree(920, 900, 0.5)}`));
 
 /* ───────── 왕국 성 (900×600, 바닥 y=600) ───────── */
 const merlon = (x, y, w, n, c) => Array.from({ length: n }, (_, i) => `<rect x="${x + (i * w) / n + 3}" y="${y - 20}" width="${w / n - 8}" height="26" rx="3" fill="${c}" ${S}/>`).join('');
@@ -170,4 +169,51 @@ save('background/castle.svg', svg(900, 600, `
   ${tower(60, 340, 110, 248, '#e8533f')}${tower(730, 340, 110, 248, '#e8533f')}
   <path d="M380 588V500a70 70 0 0 1 140 0v88z" fill="#c9b492" ${S}/><path d="M396 588V502a54 54 0 0 1 108 0v86z" fill="#8a5a3a" ${S}/><path d="M424 455v133M450 448v140M476 455v133" stroke="#6b4229" stroke-width="5"/><path d="M398 510h104M398 556h104" stroke="#4d3a4a" stroke-width="8"/><circle cx="462" cy="534" r="6" fill="#ffc93c" ${T}/>
   <path d="M332 412h28v70l-14-12-14 12zM540 412h28v70l-14-12-14 12z" fill="#4b86e4" ${T}/>`));
+
+/* ───────── 성벽 (1032×150): 배치판 위쪽에 붙는다 ───────── */
+save('background/wall.svg', svg(1032, 150, `
+  <rect x="4" y="52" width="1024" height="104" fill="#cfc4b4" ${S}/>${merlon(4, 52, 1024, 18, '#e4dbcb')}
+  <path d="M30 74h60v20h-60zM240 100h70v20h-70zM330 72h60v20h-60zM660 74h64v20h-64zM770 104h60v20h-60zM930 76h58v20h-58z" fill="#b3a692"/>
+  ${[416, 556].map((x) => `<rect x="${x}" y="14" width="60" height="142" fill="#e4dbcb" ${S}/><rect x="${x + 40}" y="17" width="17" height="136" fill="#c3b7a4"/>${merlon(x - 5, 20, 70, 3, '#f3ead9')}`).join('')}
+  <path d="M474 156V74a42 42 0 0 1 84 0v82z" fill="#8a5a3a" ${S}/><path d="M496 40v112M516 34v118M536 40v112" stroke="#6b4229" stroke-width="5"/><path d="M476 90h80M476 126h80" stroke="#4d3a4a" stroke-width="7"/>`));
+
+/* ───────── 몬스터 출현 차원문 (160×200) ───────── */
+save('background/portal.svg', svg(160, 200, `
+  <ellipse cx="80" cy="184" rx="70" ry="13" fill="#20122a" opacity=".3"/>
+  <path d="M14 186V90a66 66 0 0 1 132 0v96h-26V94a40 40 0 0 0-80 0v92z" fill="#7d7690" ${S}/><path d="M18 120h20M122 120h20M20 152h18M122 152h20M34 50l16 14M126 50l-16 14M80 26v22" ${T}/>
+  <path d="M42 184V94a38 38 0 0 1 76 0v90z" fill="#3a1458"/><path d="M80 74q34 14 24 50t-42 26q-22-20 0-40 22-8 22 12" fill="none" stroke="#c45cff" stroke-width="9" stroke-linecap="round"/><path d="M58 92q-10 30 6 72" fill="none" stroke="#8a3cd8" stroke-width="6" stroke-linecap="round"/>`));
+
+/* ───────── 몬스터 (200×200, 발끝 y≈186, 오른쪽을 바라봄) ───────── */
+const mob = (id, body) => save(`monsters/${id}.svg`, svg(200, 200, `<ellipse cx="100" cy="186" rx="56" ry="10" fill="#20122a" opacity=".3"/>${body}`));
+const eye = (x, y, r, c = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${T}/><circle cx="${x + r * 0.3}" cy="${y + 1}" r="${r * 0.5}" fill="${c}"/>`;
+const brow = (x, y, w, d) => `<path d="M${x} ${y}l${w} ${d}" ${S} fill="none"/>`;
+
+mob('slime', `<path d="M22 164Q20 66 100 54q80 12 78 110-2 22-78 22t-78-22z" fill="#6fd35c" ${S}/><path d="M140 76q32 26 30 88-2 14-34 18 22-46 4-106z" fill="#4bb043"/>
+  <path d="M46 104q10-26 34-32" fill="none" stroke="#d2ffb8" stroke-width="10" stroke-linecap="round"/>${eye(92, 114, 17)}${eye(140, 114, 17)}${brow(74, 92, 28, 9)}${brow(158, 92, -26, 9)}
+  <path d="M90 146q26 14 50 0l-6 14q-20 8-38 0z" fill="#5a1f3a" ${T}/><path d="M100 150l6 9 6-8zM122 151l5 8 6-10z" fill="#fff"/>`);
+mob('bat', `<path d="M72 96Q44 40 6 52q12 16 8 34-12 4-10 20 18-4 26 8 0 10 10 16 12-14 38-6zM128 96q28-56 66-44-12 16-8 34 12 4 10 20-18-4-26 8 0 10-10 16-12-14-38-6z" fill="#6f46b8" ${S}/>
+  <path d="M66 64l-2-38 28 22zM134 64l2-38-28 22z" fill="#9a6be0" ${S}/><ellipse cx="100" cy="98" rx="46" ry="44" fill="#9a6be0" ${S}/><path d="M122 62q30 30 8 70 22-10 16-44-4-18-24-26z" fill="#7d50c4"/>
+  ${eye(88, 90, 14, '#d8243a')}${eye(126, 90, 14, '#d8243a')}${brow(70, 70, 24, 9)}${brow(142, 70, -24, 9)}<path d="M88 114q20 10 38 0l-5 16-8-10-14 0-6 12z" fill="#fff" ${T}/>`);
+mob('goblin', `<path d="M74 158v24h24v-24zM108 158v24h24v-24z" fill="#5a4636" ${S}/><path d="M66 118h72l10 48q-46 16-90 0z" fill="#a5683a" ${S}/><path d="M60 142h86" stroke="#ffd35c" stroke-width="9"/>
+  <path d="M52 82Q22 58 8 66q8 30 48 40zM148 82q30-24 44-16-8 30-48 40z" fill="#7fae4a" ${S}/><path d="M46 84q2-52 54-54t54 54q0 42-54 44-54-2-54-44z" fill="#94c456" ${S}/>
+  <path d="M46 72Q48 24 100 22t54 50q-52-18-108 0z" fill="#e0a13c" ${S}/><path d="M100 22l-7 40h14z" fill="#fff1c0" ${T}/>
+  ${eye(88, 86, 13)}${eye(126, 86, 13)}<path d="M80 108q26 14 50 0-6 14-26 14t-24-14z" fill="#5a1f3a" ${T}/><path d="M86 110l5 9 6-6zM114 112l6 8 5-10z" fill="#fff"/>
+  <g transform="translate(-20 6) rotate(20 168 130)"><path d="M158 144l-4-74q22-20 28 0l-4 74z" fill="#a56b3b" ${S}/><path d="M154 82l-12-6 12-8zM182 92l12-6-12-8z" fill="#e8eef5" ${T}/></g>`);
+mob('skeleton', `<path d="M82 160v22M118 160v22" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M82 160v22M118 160v22" stroke="#f4efe0" stroke-width="10" stroke-linecap="round"/>
+  <path d="M68 122h64l6 40q-38 12-76 0z" fill="#5a5370" ${S}/><path d="M80 134h40M80 148h40" stroke="#f4efe0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M46 78q0-46 54-46t54 46q0 28-18 34v12q-36 12-72 0v-12q-18-6-18-34z" fill="#f4efe0" ${S}/><path d="M134 42q20 14 18 38 0 24-16 32v10l-12 4q20-40 10-84z" fill="#d2cab4"/>
+  <path d="M42 70Q42 20 100 18t58 52l-20-8H62z" fill="#8b93a8" ${S}/><path d="M100 18l-9 42h18z" fill="#d8344a" ${T}/>
+  <circle cx="84" cy="84" r="15" fill="${INK}"/><circle cx="124" cy="84" r="15" fill="${INK}"/><circle cx="87" cy="85" r="6" fill="#ff5a4a"/><circle cx="127" cy="85" r="6" fill="#ff5a4a"/><path d="M104 96l-6 10h12z" fill="${INK}"/><path d="M86 112v12M98 114v12M110 114v12M122 112v12" stroke="${INK}" stroke-width="4"/>
+  <g transform="translate(-16 4) rotate(16 166 130)"><path d="M158 146V60l9-16 9 16v86z" fill="#cfdbe6" ${S}/><path d="M148 146h38" ${S}/></g>
+  <circle cx="44" cy="144" r="26" fill="#7a4c33" ${S}/><circle cx="44" cy="144" r="9" fill="#cfdbe6" ${T}/>`);
+mob('golem', `<path d="M52 142h36v42H46zM112 142h36l6 42h-42z" fill="#6f768c" ${S}/><path d="M38 60l34-32h58l34 34 4 62-28 34H62l-30-34z" fill="#8b93a8" ${S}/><path d="M130 28l34 34 4 62-28 34h-24q36-50 14-130z" fill="#6f768c"/>
+  <path d="M38 72L8 92l-4 48 22 20 24-14zM162 72l30 20 4 48-22 20-24-14z" fill="#9ba3b8" ${S}/><path d="M60 40l20-10h20l-16 14zM44 118l12 22M150 44l-10 20 14 12" fill="none" ${T}/><path d="M52 34q10-16 28-10 8-14 24-4l-6 14-30 10z" fill="#6fae52" ${T}/>
+  <path d="M70 78h28v18H70zM112 78h28v18h-28z" fill="${INK}"/><path d="M76 82h16v10H76zM118 82h16v10h-16z" fill="#ffb62e"/><path d="M80 118l12-6 12 6 12-6 14 6" fill="none" ${S}/><path d="M98 134l10 8-10 10-10-10z" fill="#ffb62e" ${T}/>`);
+mob('demonlord', `<path d="M62 110Q34 60 4 70q10 16 6 34-8 8-4 22 16-2 22 10 0 12 14 18 8-12 28-6zM138 110q28-50 58-40-10 16-6 34 8 8 4 22-16-2-22 10 0 12-14 18-8-12-28-6z" fill="#4a1c38" ${S}/>
+  <path d="M70 156v28h28v-28zM106 156v28h28v-28z" fill="#4a2030" ${S}/><path d="M60 112h82l12 54q-52 18-106 0z" fill="#4b3a6a" ${S}/><path d="M56 140q46 14 92 0l4 13q-50 14-100 0z" fill="#ffc247" ${T}/>
+  <path d="M60 48Q22 44 22 4q18 20 48 22zM140 48q38-4 38-44-18 20-48 22z" fill="#f4e6c8" ${S}/><path d="M44 80q0-50 56-50t56 50q0 44-56 46-56-2-56-46z" fill="#e0445a" ${S}/><path d="M134 40q22 14 20 42 0 34-34 42 32-36 14-84z" fill="#b82a44"/>
+  <path d="M74 36l8-26 18 16 18-16 8 26q-26-10-52 0z" fill="#ffc93c" ${S}/><circle cx="100" cy="27" r="5" fill="#7de3ff" ${T}/>
+  <path d="M64 70l34 12q-4 16-18 14-14-4-16-26zM138 70l-32 12q4 16 18 14 12-4 14-26z" fill="#fff36a" ${S}/><circle cx="86" cy="86" r="5" fill="${INK}"/><circle cx="120" cy="86" r="5" fill="${INK}"/>
+  <path d="M76 104q26 12 50 0-4 18-25 18t-25-18z" fill="#4a0f24" ${T}/><path d="M82 107l5 11 6-9zM110 109l6 9 5-11z" fill="#fff"/><circle cx="50" cy="146" r="13" fill="#e0445a" ${S}/><circle cx="154" cy="146" r="13" fill="#e0445a" ${S}/>`);
+
 console.log('placeholder assets written to', OUT);
