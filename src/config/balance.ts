@@ -9,11 +9,11 @@ export const BALANCE = {
   /** 웨이브 사이 준비 시간(초) */
   prepareSeconds: 5,
   /** 웨이브마다 체력에 곱해지는 배율 */
-  hpGrowth: 1.2,
-  bossHpGrowth: 1.178,
+  hpGrowth: 1.24,
+  bossHpGrowth: 1.22,
   /** 이 웨이브 이후로는 상위 등급 영웅의 성장에 맞춰 체력이 추가로 증가한다 */
   lateWave: 9,
-  lateHpBonus: 0.43,
+  lateHpBonus: 0.68,
   /** 치명타 피해 배율 */
   critMultiplier: 2,
   /** 지원 효과 중첩 상한 */
@@ -26,6 +26,17 @@ export const BALANCE = {
   /** 성문 앞에 멈춰 선 시간과, 그 뒤 공격 준비 동작 시간(초). 준비가 끝나는 순간 왕국이 피해를 입는다 */
   gatePause: 0.3,
   gateWindup: 0.55,
+  /** 웨이브마다 몬스터·보스가 기사와 지원 영웅에게 주는 피해가 늘어나는 비율 */
+  powerPerWave: 0.13,
+  /** 몬스터가 기사를 공격하는 거리, 준비 동작(초), 피할 수 있는 여유 거리, 다음 공격까지(초) */
+  strikeRange: 85,
+  strikeWindup: 0.45,
+  strikeReach: 115,
+  strikeCooldown: 1.7,
+  /** 공격을 마친 보스의 빈틈에 추가로 들어가는 피해 비율 */
+  openingBonus: 0.35,
+  /** 지원 영웅이 기절해 있는 시간(초) */
+  heroDownSeconds: 7,
   startGold: 200,
   summonCost: 20,
   /** 임시 자동 골드 수입 */

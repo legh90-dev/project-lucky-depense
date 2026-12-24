@@ -35,13 +35,15 @@ export class MonsterView {
     this.bars = scene.add.graphics();
   }
 
-  sync(monsters: readonly Monster[], dt: number, over: boolean): void {
+  /** focus: 몬스터가 공격할 때 바라보는 기사의 위치 */
+  sync(monsters: readonly Monster[], dt: number, over: boolean, focus: Point): void {
     this.bars.clear();
     for (const m of monsters) {
       const a = this.actors.get(m.uid) ?? this.create(m);
       const p = this.map.toScreen(m);
       const x = p.x + a.offset.x, y = p.y + a.offset.y;
-      if (Math.abs(x - a.sprite.x) > 0.2) a.sprite.setFlipX(x < a.sprite.x);
+      if (m.strikeSeconds !== null || m.boss?.cast?.phase === 'windup') a.sprite.setFlipX(this.map.toScreen(focus).x < x);
+      else if (Math.abs(x - a.sprite.x) > 0.2) a.sprite.setFlipX(x < a.sprite.x);
       a.sprite.setPosition(x, y);
       this.animate(a, m, dt, over);
       this.decorate(a, m, dt);
@@ -119,6 +121,16 @@ export class MonsterView {
       }
       return;
     }
+    // 기사 공격이나 보스 패턴: 준비 시간의 끝에 타격 프레임이 오게 한다
+    const cast = m.boss?.cast, strike = cast?.phase === 'windup' ? cast.seconds : m.strikeSeconds;
+    if (strike !== null) {
+      if (a.state === 'attack') return;
+      a.state = 'attack';
+      a.anim.playAttack(MONSTER_CLIPS.attack, MONSTER_STRIKE, strike);
+      return;
+    }
+    if (a.state === 'attack' && !a.anim.done) return;
+    if (cast) return this.enter(a, 'idle');
     if (a.state === 'hit' && !a.anim.done) return;
     a.state = 'walk';
     // 발걸음은 이동 거리로 정한다. 느려지면 다리도 천천히 움직인다.

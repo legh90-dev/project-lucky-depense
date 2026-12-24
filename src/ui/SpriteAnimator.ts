@@ -12,6 +12,7 @@ export class SpriteAnimator {
   private elapsed = 0;
   private loop = false;
   private shown = -1;
+  private offset = 0;
   private _done = true;
 
   constructor(readonly sprite: Phaser.GameObjects.Image) {}
@@ -23,7 +24,7 @@ export class SpriteAnimator {
   }
 
   /** strikes 번째 칸이 정확히 windup, windup+gap … 초에 나타나도록 재생한다 */
-  playAttack(clip: Clip, strikes: readonly number[], windup: number, gap = 0): void {
+  playAttack(clip: Clip, strikes: readonly number[], windup: number, gap = 0, tail = 0.055): void {
     const ends: number[] = [];
     let from = 0, time = 0;
     strikes.forEach((strike, k) => {
@@ -32,7 +33,7 @@ export class SpriteAnimator {
       from = strike;
       time = until;
     });
-    for (let i = from; i < clip.count; i++) ends.push((time += i === from ? 0.1 : 0.055));
+    for (let i = from; i < clip.count; i++) ends.push((time += i === from ? Math.max(0.08, tail) : tail));
     this.begin(clip, ends, 0);
   }
 
@@ -44,12 +45,17 @@ export class SpriteAnimator {
       if (this.loop) this.elapsed %= total;
       else {
         this._done = true;
-        return this.show(this.first + this.ends.length - 1);
+        return this.show(this.first + this.offset + this.ends.length - 1);
       }
     }
     let i = 0;
     while (this.elapsed >= this.ends[i]!) i++;
-    this.show(this.first + i);
+    this.show(this.first + this.offset + i);
+  }
+
+  /** 칸 구성이 같은 다른 동작으로 진행 위치를 유지한 채 바꾼다 */
+  shift(offset: number): void {
+    this.offset = offset;
   }
 
   /** 시간과 무관하게 특정 칸을 보여 준다 (걷기처럼 이동 거리로 정할 때) */
@@ -67,6 +73,7 @@ export class SpriteAnimator {
 
   private begin(clip: Clip, ends: number[], offset: number): void {
     this.first = clip.start;
+    this.offset = 0;
     this.ends = ends;
     this.elapsed = offset;
     this.loop = !!clip.loop;

@@ -18,6 +18,23 @@ export const HERO_CLIPS = {
   death: { start: 18, count: 6, seconds: 0.75 },
 } as const satisfies Record<string, Clip>;
 
+/** 직접 조작하는 기사 알렌 (8칸 × 7줄). 공격과 이동 공격은 칸 구성이 같다 */
+export const KNIGHT_CLIPS = {
+  run: { start: 0, count: 8, seconds: 0.56, loop: true },
+  idle: { start: 8, count: 6, seconds: 1.1, loop: true },
+  attack: { start: 14, count: 8, seconds: 0.5 },
+  runAttack: { start: 22, count: 8, seconds: 0.5 },
+  spin: { start: 30, count: 8, seconds: 0.5 },
+  guard: { start: 38, count: 4, seconds: 0.4 },
+  hit: { start: 42, count: 2, seconds: 0.2 },
+  death: { start: 44, count: 6, seconds: 0.9 },
+  victory: { start: 50, count: 6, seconds: 0.8, loop: true },
+} as const satisfies Record<string, Clip>;
+export const KNIGHT_STRIKE = [3] as const;
+export const SPIN_STRIKE = [2] as const;
+/** 검기 그림: 이펙트 시트의 칸 번호와, 그림에서 날 끝까지의 높이 */
+export const SWORD_WAVE = { frame: 71, halfHeight: 62 } as const;
+
 export const MONSTER_CLIPS = {
   walk: { start: 0, count: 8, seconds: 0.8, loop: true },
   idle: { start: 8, count: 4, seconds: 0.9, loop: true },
@@ -72,6 +89,8 @@ export const FX = {
   spark: { row: 6, count: 5, seconds: 0.18 },
   crit: { row: 7, count: 6, seconds: 0.3 },
   dust: { row: 9, first: 1, count: 5, seconds: 0.4 },
+  spin: { row: 10, count: 6, seconds: 0.36 },
+  shield: { row: 11, count: 6, seconds: 0.66 },
 } as const;
 export type FxName = keyof typeof FX;
 export const FOOT_ICE_FRAME = 9 * 8;

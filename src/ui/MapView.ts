@@ -18,6 +18,8 @@ export class MapView {
   readonly pads: Phaser.GameObjects.Container;
   /** 영웅·몬스터·성이 함께 들어가 y 순서로 앞뒤가 정해지는 층 */
   readonly actors: Phaser.GameObjects.Container;
+  /** 공격 범위를 그리는 바닥 층 */
+  readonly floor: Phaser.GameObjects.Graphics;
   /** 캐릭터 표시 배율. 화면이 길면 줄 간격에 맞춰 커진다 */
   actorScale = 1;
   private readonly ground: Phaser.GameObjects.Image;
@@ -39,6 +41,7 @@ export class MapView {
       g.fillStyle(0xffffff, 0.13).fillCircle(0, 0, 252);
       g.lineStyle(5, 0xffffff, 0.8).strokeCircle(0, 0, 252);
     })).setVisible(false);
+    this.floor = scene.add.graphics();
     this.actors = scene.add.container(0, 0);
     for (const s of SCENERY) {
       const image = scene.add.image(0, 0, s.key).setOrigin(0.5, 0.93).setScale(s.size);
@@ -73,9 +76,25 @@ export class MapView {
     return { x: p.x * this.scaleX, y: this.top + p.y * this.scaleY };
   }
 
+  toField(p: Point): Point {
+    return { x: p.x / this.scaleX, y: (p.y - this.top) / this.scaleY };
+  }
+
+  /** 화면에서 끈 방향을 전장 방향으로. 세로로 늘어난 화면에서도 손가락 방향 그대로 움직인다 */
+  toFieldDirection(x: number, y: number): Point {
+    const fx = x / this.scaleX, fy = y / this.scaleY, length = Math.hypot(fx, fy);
+    if (!length) return { x: 0, y: 0 };
+    const speed = Math.hypot(x, y) / length;
+    return { x: fx * speed, y: fy * speed };
+  }
+
   /** 전장 거리를 화면 크기로 (가로 기준) */
   radius(r: number): number {
     return r * this.scaleX;
+  }
+
+  radiusY(r: number): number {
+    return r * this.scaleY;
   }
 
   showRange(center: Point | null, range = 0): void {

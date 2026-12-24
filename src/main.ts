@@ -24,6 +24,8 @@ async function start(): Promise<void> {
       width: GAME_WIDTH,
       height: currentHeight(),
     },
+    // 한 손가락으로 움직이면서 다른 손가락으로 스킬을 누를 수 있어야 한다
+    input: { activePointers: 3 },
     scene: [PreloadScene, GameScene],
   });
 

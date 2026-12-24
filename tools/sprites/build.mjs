@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { DEFS } from './defs.mjs';
 import { HERO_SHEETS } from './heroes.mjs';
+import { ICONS, ICON_CELL } from './icons.mjs';
+import { KNIGHT_FRAMES } from './knight.mjs';
 import { MONSTER_SHEETS } from './monsters.mjs';
 import { FX_CELL, FX_ROWS } from './fx.mjs';
 import { SCENERY } from './scenery.mjs';
@@ -34,7 +36,10 @@ function sheet(char, clips, size, id) {
   });
   return save(`sprites/${id}`, COLS * size, Math.ceil(frames.length / COLS) * size, frames.map((b, i) => cell(i, size, `<g transform="scale(0.9)">${b}</g>`)).join(''));
 }
+const knight = () => save('sprites/knight', COLS * 256, Math.ceil(KNIGHT_FRAMES.length / COLS) * 256, KNIGHT_FRAMES.map((b, i) => cell(i, 256, `<g transform="scale(0.9)">${b}</g>`)).join(''));
+const icons = () => save('ui/icons', ICON_CELL * COLS, ICON_CELL * Math.ceil(ICONS.length / COLS), ICONS.map((b, i) => cell(i, ICON_CELL, b, ICON_CELL / 2, ICON_CELL / 2)).join(''));
 await Promise.all([
+  knight(), icons(),
   ...Object.entries(HERO_SHEETS).map(([id, c]) => sheet(c, HERO_CLIPS, 256, id)),
   ...Object.entries(MONSTER_SHEETS).map(([id, c]) => sheet(c, MONSTER_CLIPS, id === 'demonlord' ? 384 : 256, id)),
   save('fx/effects', FX_CELL * COLS, FX_CELL * FX_ROWS.length, FX_ROWS.flatMap((row, r) => row.map((b, c) => cell(r * COLS + c, FX_CELL, b, FX_CELL / 2, FX_CELL / 2))).join('')),

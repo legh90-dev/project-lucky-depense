@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FOOT_MARGIN, HERO_CLIPS, HERO_LOOKS, frameSizeOf } from '../config/animations';
 import { spriteKey } from '../config/assets';
-import { BOARD_SIZE } from '../config/balance';
+import { BALANCE, BOARD_SIZE } from '../config/balance';
 import { heroPoint, type Point } from '../config/battlefield';
 import type { GameSession } from '../core/GameSession';
 import { GRADES } from '../data/grades';
@@ -10,7 +10,7 @@ import type { MapView } from './MapView';
 import { SpriteAnimator } from './SpriteAnimator';
 import { COLOR, addText, bake, drawPanel } from './theme';
 
-type State = 'idle' | 'attack' | 'hit' | 'death';
+type State = 'idle' | 'attack' | 'hit' | 'death' | 'down';
 interface Actor { hero: HeroDef; sprite: Phaser.GameObjects.Image; anim: SpriteAnimator; state: State }
 interface Slot {
   zone: Phaser.GameObjects.Zone;
@@ -29,12 +29,13 @@ export class HeroView {
   /** 판매·합성·패배로 퇴장하는 중인 영웅 */
   private leaving: Actor[] = [];
   private readonly badges: Phaser.GameObjects.Container;
+  private readonly bars: Phaser.GameObjects.Graphics;
 
-  constructor(private readonly scene: Phaser.Scene, private readonly map: MapView, onTap: (slot: number) => void) {
+  constructor(private readonly scene: Phaser.Scene, private readonly map: MapView) {
+    this.bars = scene.add.graphics();
     this.badges = scene.add.container(0, 0);
     for (let i = 0; i < BOARD_SIZE; i++) {
-      const zone = scene.add.zone(0, 0, 10, 10).setInteractive({ useHandCursor: true });
-      zone.on('pointerdown', () => onTap(i));
+      const zone = scene.add.zone(0, 0, 10, 10);
       const pad = scene.add.image(0, 0, '__DEFAULT').setVisible(false);
       map.pads.add(pad);
       const badge = this.createBadge();
@@ -54,6 +55,12 @@ export class HeroView {
     });
   }
 
+  /** 화면 좌표에 있는 칸 번호. 없으면 null */
+  slotAt(p: Point): number | null {
+    const i = this.slots.findIndex(({ zone }) => zone.getBounds().contains(p.x, p.y));
+    return i < 0 ? null : i;
+  }
+
   refresh(session: GameSession, selected: number | null): void {
     const selectedId = selected === null ? null : session.board[selected]?.id;
     this.slots.forEach((slot, i) => {
@@ -68,12 +75,14 @@ export class HeroView {
     });
   }
 
-  update(dt: number): void {
-    for (const { actor } of this.slots) {
-      if (!actor) continue;
+  update(dt: number, session: GameSession): void {
+    this.bars.clear();
+    this.slots.forEach(({ actor }, i) => {
+      if (!actor) return;
+      this.showHealth(actor, i, session);
       actor.anim.update(dt);
-      if (actor.anim.done && actor.state !== 'death') this.idle(actor);
-    }
+      if (actor.anim.done && actor.state !== 'death' && actor.state !== 'down') this.idle(actor);
+    });
     this.leaving = this.leaving.filter((actor) => {
       actor.anim.update(dt);
       if (!actor.anim.done) return true;
@@ -110,6 +119,26 @@ export class HeroView {
     }
   }
 
+  /** 체력과 기절 상태. 다치지 않은 영웅에게는 아무것도 표시하지 않는다 */
+  private showHealth(actor: Actor, slot: number, session: GameSession): void {
+    const { hp, downSeconds } = session.support(slot), { sprite } = actor, max = session.supportMaxHp(actor.hero);
+    if (downSeconds > 0 && actor.state !== 'down') {
+      actor.state = 'down';
+      actor.anim.invalidate();
+      actor.anim.show(HERO_CLIPS.death.start + 2);
+      sprite.setTint(0xa79fc8);
+    } else if (downSeconds <= 0 && actor.state === 'down') {
+      sprite.clearTint();
+      this.idle(actor);
+    }
+    if (hp >= max && downSeconds <= 0) return;
+    // 기절 중에는 회복까지 남은 시간을 회색 막대로 보여 준다
+    const ratio = downSeconds > 0 ? 1 - downSeconds / BALANCE.heroDownSeconds : hp / max;
+    const w = 84, x = sprite.x - w / 2, y = sprite.y - 176 * this.map.actorScale;
+    this.bars.fillStyle(COLOR.ink).fillRect(x - 4, y - 4, w + 8, 20);
+    this.bars.fillStyle(downSeconds > 0 ? 0xb9b2dc : 0x5fe07a).fillRect(x, y, w * Math.max(0, ratio), 12);
+  }
+
   /** 투사체가 출발하는 화면 좌표 */
   muzzle(slot: number): Point {
     const actor = this.slots[slot]!.actor, p = this.map.toScreen(heroPoint(slot));
@@ -141,7 +170,7 @@ export class HeroView {
     const actor = slot.actor!;
     slot.actor = null;
     this.scene.tweens.killTweensOf(actor.sprite);
-    actor.sprite.setAlpha(1).setScale(this.map.actorScale);
+    actor.sprite.setAlpha(1).clearTint().setScale(this.map.actorScale);
     actor.state = 'death';
     actor.anim.play(HERO_CLIPS.death);
     this.leaving.push(actor);

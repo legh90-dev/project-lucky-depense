@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BALANCE } from '../config/balance';
 import { GAME_WIDTH, SCREEN_MARGIN } from '../config/layout';
 import type { GameSession } from '../core/GameSession';
 import { isBossWave } from '../data/waves';
@@ -35,10 +36,14 @@ export class StatusBar extends Phaser.GameObjects.Container {
     if (boss) {
       ratio = Math.max(0, boss.hp / boss.maxHp);
       color = COLOR.red;
-      text = `${boss.def.name}  ${Math.ceil(ratio * 100)}%`;
+      const cast = boss.boss?.cast;
+      const state = !cast ? '' : cast.phase === 'windup' ? ` · ${cast.pattern.name}!` : ` · 빈틈! 피해 +${Math.round(BALANCE.openingBonus * 100)}%`;
+      text = `${boss.def.name}  ${Math.ceil(ratio * 100)}%${state}`;
     } else if (session.phase === 'prepare') {
       const next = isBossWave(session.wave) ? '보스 웨이브' : `웨이브 ${session.wave}`;
       text = `${next} 시작까지 ${Math.ceil(session.prepareLeft)}초`;
+    } else if (session.phase === 'choose') {
+      text = '강화 카드를 고르세요';
     } else {
       text = `남은 적 ${session.enemiesLeft}`;
     }

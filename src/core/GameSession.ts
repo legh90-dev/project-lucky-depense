@@ -1,7 +1,14 @@
 import { BALANCE, BOARD_SIZE } from '../config/balance';
+import { EXPERIENCE } from '../config/growth';
+import type { CardDef } from '../data/cards';
+import { sumModifiers, type Modifiers } from '../data/modifiers';
+import { SKILLS } from '../data/skills';
 import { GRADES, type Grade } from '../data/grades';
 import { buildWave } from '../data/waves';
-import { Battle, auraOf, leakDamage, type BattleEvent, type Monster } from './Battle';
+import { Battle, auraOf, leakDamage, type BattleEvent, type Monster, type SupportState } from './Battle';
+import { Knight, type SkillResult } from './Knight';
+import { Profile, knightStats } from './Profile';
+import { RunState } from './RunState';
 import { heroesOfGrade, type HeroDef } from '../data/heroes';
 import { pick, pickWeighted, type Rng } from './random';
 
@@ -15,8 +22,8 @@ export type MergeResult =
 
 export type SellResult = { ok: true; gold: number } | { ok: false; reason: 'empty' | 'ended' };
 
-/** prepare: 웨이브 사이 준비 시간 */
-export type Phase = 'prepare' | 'combat' | 'won' | 'lost';
+/** prepare: 웨이브 사이 준비 시간, choose: 강화 카드를 고르는 동안(시간이 멈춘다) */
+export type Phase = 'prepare' | 'choose' | 'combat' | 'won' | 'lost';
 
 /** 전투 계산 간격. 기기 프레임과 무관하게 같은 결과가 나오도록 고정한다. */
 const STEP = 1 / 30;
@@ -39,19 +46,35 @@ export class GameSession {
   private _prepareLeft: number = BALANCE.firstPrepareSeconds;
   private _earnedGold = 0;
   private _kills = 0;
+  private goldRemainder = 0;
+  readonly run = new RunState();
+  readonly knight: Knight;
+  private _modifiers: Modifiers;
 
-  constructor(private readonly rng: Rng = Math.random) {
+  /** profile 은 토벌이 끝나도 이어지는 성장이므로 밖에서 받는다 */
+  constructor(private readonly rng: Rng = Math.random, readonly profile: Profile = new Profile()) {
+    this._modifiers = profile.modifiers();
+    this.knight = new Knight(knightStats(profile.level, this._modifiers));
     this.battle = new Battle({
       board: () => this.slots,
       rng: () => this.rng(),
       emit: (event) => this.emit(event),
-      onKill: (monster) => this.handleKill(monster),
+      onKill: (monster, byKnight) => this.handleKill(monster, byKnight),
+      knight: this.knight,
+      modifiers: () => this._modifiers,
       onLeak: (monster) => this.handleLeak(monster),
     });
   }
 
+  /** 레벨 패시브·장비·강화 카드를 합친 효과 */
+  get modifiers(): Modifiers { return this._modifiers; }
+  support(slot: number): SupportState { return this.battle.support(slot); }
+  supportMaxHp(hero: HeroDef): number { return this.battle.supportMaxHp(hero); }
+
   get phase(): Phase { return this._phase; }
   get isOver(): boolean { return this._phase === 'won' || this._phase === 'lost'; }
+  /** 강화 카드를 고르는 동안에는 전투와 수입이 모두 멈춘다 */
+  get isPaused(): boolean { return this._phase === 'choose'; }
   get prepareLeft(): number { return this._prepareLeft; }
   get monsters(): readonly Monster[] { return this.battle.monsters; }
   /** 이번 웨이브에서 아직 처리하지 못한 적의 수 */
@@ -137,15 +160,34 @@ export class GameSession {
     return { ok: true, gold };
   }
 
+  /** 기사 스킬을 쓴다 (data/skills.ts 의 순서) */
+  useSkill(index: number): SkillResult {
+    if (this.isOver || this._phase === 'choose' || !SKILLS[index]) return { ok: false, reason: 'ended' };
+    return this.battle.useSkill(index, this.profile.level);
+  }
+
+  /** 제시된 강화 카드 중 하나를 고르고 다음 웨이브 준비로 넘어간다 */
+  chooseCard(index: number): CardDef | null {
+    if (this._phase !== 'choose') return null;
+    const card = this.run.choose(index);
+    if (!card) return null;
+    this.applyGrowth();
+    this.battle.healSupports();
+    this._phase = 'prepare';
+    this.notify();
+    return card;
+  }
+
   /** 시간을 진행한다. 자동 수입과 전투가 함께 흐른다. */
   tick(deltaSeconds: number): void {
+    if (this.isPaused) return;
     this.stepRemainder += deltaSeconds;
-    while (this.stepRemainder >= STEP && !this.isOver) {
+    while (this.stepRemainder >= STEP && !this.isOver && !this.isPaused) {
       this.stepRemainder -= STEP;
       this.step(STEP);
     }
     if (this.isOver) return;
-    this.incomeRemainder += deltaSeconds * BALANCE.goldPerSecond;
+    this.incomeRemainder += deltaSeconds * BALANCE.goldPerSecond * (1 + this._modifiers.goldGain);
     const income = Math.floor(this.incomeRemainder);
     if (income <= 0) return;
     this.incomeRemainder -= income;
@@ -187,22 +229,46 @@ export class GameSession {
   }
 
   private clearWave(): void {
-    const gold = buildWave(this._wave).clearGold;
+    const gold = this.withBonus(buildWave(this._wave).clearGold, this._modifiers.goldGain);
     this.emit({ type: 'waveClear', wave: this._wave, gold });
-    this._phase = 'prepare';
+    this.gainXp(EXPERIENCE.waveBase + EXPERIENCE.waveGrowth * this._wave);
     this._prepareLeft = BALANCE.prepareSeconds;
     this._wave += 1;
+    this.run.draw(this.rng);
+    this._phase = this.run.offers.length ? 'choose' : 'prepare';
+    this.knight.stop();
     this.earn(gold);
   }
 
-  private handleKill(monster: Monster): void {
+  private handleKill(monster: Monster, byKnight: boolean): void {
     if (this.isOver) return;
     this._kills += 1;
     // 보스 보상은 등장 회차마다 커진다 (5웨이브 1배, 10웨이브 2배 …)
-    const gold = monster.def.reward * (monster.def.boss ? this._wave / BALANCE.bossEvery : 1);
+    const { goldGain, killReward } = this._modifiers;
+    const gold = this.withBonus(monster.def.reward * (monster.def.boss ? this._wave / BALANCE.bossEvery : 1), goldGain + killReward);
     this.emit({ type: 'kill', monster, gold });
+    this.gainXp(Math.ceil(monster.def.xp * (1 + (this._wave - 1) * EXPERIENCE.perWave) * (byKnight ? 1 : EXPERIENCE.assistRatio)));
     this.earn(gold);
     if (monster.def.boss && this._wave === BALANCE.finalWave) this.finish(true);
+  }
+
+  /** 소수점 아래를 버리지 않고 모아 두어, 보상이 작아도 보너스가 정확히 적용되게 한다 */
+  private withBonus(amount: number, bonus: number): number {
+    const exact = amount * (1 + bonus) + this.goldRemainder, gold = Math.floor(exact + 1e-9);
+    this.goldRemainder = Math.max(0, exact - gold);
+    return gold;
+  }
+
+  private gainXp(amount: number): void {
+    const gained = this.profile.addXp(amount);
+    if (gained.length) this.applyGrowth(true);
+    for (const { level, unlocks } of gained) this.emit({ type: 'levelUp', level, unlocks });
+  }
+
+  /** 레벨이나 카드가 바뀌면 능력치를 다시 계산한다. 레벨업은 기사의 체력도 채운다 */
+  private applyGrowth(levelUp = false): void {
+    this._modifiers = sumModifiers(this.profile.modifiers(), this.run.modifiers());
+    this.knight.setStats(knightStats(this.profile.level, this._modifiers), levelUp);
   }
 
   private handleLeak(monster: Monster): void {

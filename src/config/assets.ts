@@ -41,7 +41,8 @@ const square = (size: number) => ({ frameWidth: size, frameHeight: size });
 export const SHEET_ASSETS: readonly SheetAsset[] = [
   { key: 'fx', path: 'assets/fx/effects.webp', frame: square(FX_CELL) },
   { key: 'bg-torch', path: 'assets/background/torch.webp', frame: { frameWidth: 80, frameHeight: 170 } },
-  ...[...HEROES.map((h) => h.id), ...Object.keys(MONSTERS)].map((id) => ({
+  { key: 'icons', path: 'assets/ui/icons.webp', frame: square(128) },
+  ...['knight', ...HEROES.map((h) => h.id), ...Object.keys(MONSTERS)].map((id) => ({
     key: spriteKey(id), path: `assets/sprites/${id}.webp`, frame: square(frameSizeOf(id)),
   })),
 ];

@@ -61,4 +61,17 @@ const aux = [
   `<g transform="translate(0 20)">${crystal(-40, 26, -24, 40, 9)}${crystal(38, 26, 22, 44, 9)}${crystal(-16, 34, -8, 32, 8)}${crystal(16, 34, 10, 30, 8)}</g>`,
   ...N(5, (t) => `<g opacity="${f(0.8 * (1 - t))}">${[0, 1, 2, 3, 4].map((k) => `<circle cx="${f((k - 2) * (14 + t * 18))}" cy="${f(10 - t * 22 * ((k % 2) + 0.5))}" r="${f(9 + t * 12)}" fill="${k % 2 ? '#fff6e0' : '#e8d4ae'}"/>`).join('')}</g>`),
 ];
-export const FX_ROWS = [slash, explosion, magic, ice, holy, fire, spark, crit, projectiles, aux];
+/* 10: 회전 베기: 반지름 86 의 고리가 한 바퀴 돈다 (바닥에 눕혀 쓰므로 정원으로 그린다) */
+const spin = N(6, (t, i) => {
+  const turn = i * 74, o = [0.85, 1, 1, 0.9, 0.55, 0.22][i], arc = (from, span, r, w, c) => {
+    const pts = Array.from({ length: 19 }, (_, k) => { const a = ((from + (span * k) / 18) * Math.PI) / 180, q = w * Math.sin((k / 18) * Math.PI * 0.5 + 0.02); return [[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(a) * (r - q), Math.sin(a) * (r - q)]]; });
+    return `<path d="M${pts.map(([p]) => p.map(f).join(' ')).join('L')}L${pts.map(([, p]) => p.map(f).join(' ')).reverse().join('L')}z" fill="${c}"/>`;
+  };
+  return `<g opacity="${o}"><circle r="84" fill="#8fd4ff" opacity=".16"/>${[0, 180].map((k) => arc(turn + k, 165, 86, 44 - i * 4, '#4a9cf0') + arc(turn + k + 20, 145, 83, 28 - i * 3, '#bfe8ff') + arc(turn + k + 60, 105, 80, 13 - i, '#fff')).join('')}</g>`;
+});
+/* 11: 수호의 방패: 기사를 감싸는 보호막 (반복) */
+const shield = N(6, (t, i) => {
+  const a = (i / 6) * Math.PI * 2, hex = (x, y, r, o) => `<polygon points="${[0, 1, 2, 3, 4, 5].map((k) => `${f(x + r * Math.cos(k * 1.0472))},${f(y + r * Math.sin(k * 1.0472))}`).join(' ')}" fill="none" stroke="#fff6c8" stroke-width="3" opacity="${f(o)}"/>`;
+  return `<ellipse rx="76" ry="86" fill="#ffd84a" opacity=".17"/><ellipse rx="76" ry="86" fill="none" stroke="#b97a14" stroke-width="9" opacity=".55"/><ellipse rx="76" ry="86" fill="none" stroke="#ffe27a" stroke-width="5"/>${[[-38, -34], [0, -56], [38, -34], [-38, 10], [38, 10], [0, 32], [0, -12]].map(([x, y], k) => hex(x, y, 21, 0.25 + 0.55 * Math.max(0, Math.sin(a + k * 0.9)))).join('')}<path d="M-56-42Q-44-66-20-74" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9"/>${[0, 1, 2].map((k) => star(Math.cos(a / 3 + k * 2.09) * 74, Math.sin(a / 3 + k * 2.09) * 84, 9, '#fff', '', 0.35)).join('')}`;
+});
+export const FX_ROWS = [slash, explosion, magic, ice, holy, fire, spark, crit, projectiles, aux, spin, shield];

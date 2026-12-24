@@ -113,6 +113,51 @@ export class EffectsView {
     });
   }
 
+  /** 아군이 받은 피해. 보호막으로 줄어든 피해는 노랗게 표시한다 */
+  painNumber(at: Point, damage: number, blocked = false): void {
+    const text = this.scene.add.bitmapText(at.x, at.y - 20, DIGITS, `-${damage}`).setLetterSpacing(-9).setOrigin(0.5).setScale(0.95).setTint(blocked ? 0xffe27a : 0xff6a78);
+    this.layer.add(text);
+    this.scene.tweens.add({ targets: text, y: text.y - 70, alpha: { from: 1, to: 0 }, duration: 800, ease: 'Cubic.easeIn', onComplete: () => text.destroy() });
+  }
+
+  knightSlash(body: Point, left: boolean): void {
+    this.play('slash', body, 1.3).setFlipX(left).setAngle(Phaser.Math.Between(-20, 30));
+  }
+
+  /** 회전 베기. rx, ry 는 실제 판정 범위의 화면 크기 */
+  spinSlash(ground: Point, rx: number, ry: number): void {
+    this.play('spin', { x: ground.x, y: ground.y }, 1).setScale(rx / FX_RADIUS, ry / FX_RADIUS);
+    this.play('dust', ground, 2);
+    this.shake(110, 0.004);
+  }
+
+  /** 보스의 예고된 공격이 떨어질 때 */
+  blast(at: Point, radius: number, big: boolean): void {
+    const area = radius / FX_RADIUS;
+    this.play('explosion', { x: at.x, y: at.y - 20 }, area);
+    this.play('fire', { x: at.x, y: at.y - 36 * area }, area * 0.9);
+    if (big) this.shake(200, 0.008);
+  }
+
+  levelUp(foot: Point): void {
+    this.play('holy', { x: foot.x, y: foot.y - 140 }, 2).setTint(0x8fe0ff);
+    this.play('magic', { x: foot.x, y: foot.y - 60 }, 1.5).setTint(0x8fe0ff);
+  }
+
+  /** 이동할 자리 표시 */
+  tapMark(at: Point): void {
+    this.play('dust', at, 0.9);
+  }
+
+  /** 지원 영웅이 기절할 때 */
+  stun(body: Point): void {
+    this.play('crit', body, 1.1);
+  }
+
+  shieldUp(body: Point): void {
+    this.play('magic', body, 1.5).setTint(0xffe27a);
+  }
+
   /** 소환·합성으로 영웅이 나타날 때의 빛기둥 */
   summonLight(foot: Point, color: number, big: boolean): void {
     const scale = big ? 2.1 : 1.6;
@@ -197,7 +242,7 @@ export class EffectsView {
 
   private takeImage(frame: number): Phaser.GameObjects.Image {
     const image = this.pool.pop() ?? this.scene.add.image(0, 0, 'fx');
-    image.setTexture('fx', frame).setVisible(true).setAlpha(1).setRotation(0).setScale(1).clearTint();
+    image.setTexture('fx', frame).setVisible(true).setAlpha(1).setRotation(0).setScale(1).setFlipX(false).clearTint();
     this.layer.add(image);
     return image;
   }

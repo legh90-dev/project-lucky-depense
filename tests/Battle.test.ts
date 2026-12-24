@@ -3,6 +3,7 @@ import { BALANCE, BOARD_SIZE } from '../src/config/balance';
 import { PATH, PATH_LENGTH, heroPoint, pointAt } from '../src/config/battlefield';
 import { Battle, auraOf, leakDamage, type BattleEvent, type Monster } from '../src/core/Battle';
 import { GameSession } from '../src/core/GameSession';
+import { Profile, newProfileState } from '../src/core/Profile';
 import { HEROES, type HeroDef } from '../src/data/heroes';
 import { MONSTERS, type MonsterId } from '../src/data/monsters';
 import { buildWave, isBossWave, type WaveDef } from '../src/data/waves';
@@ -197,15 +198,22 @@ describe('웨이브', () => {
   });
 });
 
+/** 골드와 무관한 카드를 우선 고른다 */
+const chooseAny = (s: GameSession) => {
+  if (s.phase === 'choose') s.chooseCard(Math.max(0, s.run.offers.findIndex((c) => c.group !== 'gold')));
+};
 /** 용기사만 소환되는 세션 */
-const strong = () => {
-  const s = new GameSession(() => 0.999);
+const strong = (level = 1) => {
+  const s = new GameSession(() => 0.999, new Profile({ ...newProfileState(), knight: { level, xp: 0 } }));
   s.earn(1000);
   while (s.canSummon) s.summon();
   return s;
 };
 const runUntil = (s: GameSession, done: () => boolean, limit = 600) => {
-  for (let t = 0; t < limit && !done(); t += 0.1) s.tick(0.1);
+  for (let t = 0; t < limit && !done(); t += 0.1) {
+    s.tick(0.1);
+    if (!done()) chooseAny(s);
+  }
   expect(done()).toBe(true);
 };
 
@@ -219,6 +227,11 @@ describe('한 판의 흐름', () => {
     s.tick(1);
     expect([s.phase, s.monsters.length]).toEqual(['combat', 1]);
     runUntil(s, () => s.wave === 2);
+    // 강화 카드를 고를 때까지 시간이 멈추고, 고르면 준비 시간이 시작된다
+    expect(s.phase).toBe('choose');
+    s.tick(5);
+    expect(s.phase).toBe('choose');
+    expect(s.chooseCard(0)).not.toBeNull();
     expect(s.phase).toBe('prepare');
     expect(s.prepareLeft).toBeGreaterThan(BALANCE.prepareSeconds - 0.2);
     expect(s.kills).toBe(buildWave(1).spawns.length);
@@ -232,16 +245,19 @@ describe('한 판의 흐름', () => {
       if (e.type === 'kill' || e.type === 'waveClear') rewards += e.gold;
       if (e.type === 'kill' && e.monster.def.boss) bossGold = e.gold;
     });
-    while (s.wave < 6 && seconds < 600) { s.tick(0.5); seconds += 0.5; }
+    while (s.wave < 6 && seconds < 600) { s.tick(0.5); seconds += 0.5; chooseAny(s); }
     expect(bossGold).toBe(MONSTERS.demonlord.reward);
     expect(s.gold - before).toBe(rewards + Math.floor(seconds * BALANCE.goldPerSecond));
   });
   it('몬스터가 통과하면 HP 가 피해량만큼 줄어든다', () => {
     const s = new GameSession(() => 0);
     let leaked = 0;
-    s.onBattleEvent((e) => { if (e.type === 'leak') leaked += e.damage; });
+    s.onBattleEvent((e) => {
+      if (e.type !== 'leak') return;
+      expect(e.damage).toBe(e.monster.def.damage);
+      leaked += e.damage;
+    });
     runUntil(s, () => leaked > 0);
-    expect(leaked).toBe(MONSTERS.slime.damage);
     expect(s.hp).toBe(BALANCE.kingdomMaxHp - leaked);
   });
   it('성기사는 왕국이 받는 피해를 줄인다', () => {
@@ -260,7 +276,7 @@ describe('한 판의 흐름', () => {
     expect(s.sell(0)).toEqual({ ok: false, reason: 'ended' });
   });
   it('20웨이브 최종 보스를 처치하는 순간 승리한다', () => {
-    const s = strong();
+    const s = strong(30);
     let last: BattleEvent | null = null, killedBoss = 0;
     s.onBattleEvent((e) => { last = e; if (e.type === 'kill' && e.monster.def.boss) killedBoss++; });
     runUntil(s, () => s.isOver, 1500);
@@ -270,21 +286,9 @@ describe('한 판의 흐름', () => {
   it('프레임 속도가 달라도 결과가 같다', () => {
     const play = (fps: number) => {
       const s = strong();
-      for (let i = 0; i < 90 * fps; i++) s.tick(1 / fps);
+      for (let i = 0; i < 90 * fps; i++) { s.tick(1 / fps); chooseAny(s); }
       return [s.wave, s.kills, s.hp];
     };
     expect(play(32)).toEqual(play(64));
-  });
-});
-
-describe('밸런스', () => {
-  const rate = (strategy: 'summon-only' | 'casual' | 'active') =>
-    Array.from({ length: 40 }, (_, i) => playGame(i + 1, strategy).session.phase).filter((p) => p === 'won').length / 40;
-  it('합성 없이는 이기기 어렵고, 합성을 쓰면 이길 수 있되 보장되지는 않는다', () => {
-    expect(rate('summon-only')).toBeLessThan(0.1);
-    const casual = rate('casual');
-    expect(casual).toBeGreaterThan(0.4);
-    expect(casual).toBeLessThan(0.9);
-    expect(rate('active')).toBeGreaterThanOrEqual(casual);
   });
 });

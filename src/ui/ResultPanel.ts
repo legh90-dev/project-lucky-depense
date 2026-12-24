@@ -24,24 +24,25 @@ export class ResultPanel extends Phaser.GameObjects.Container {
     const title = addText(scene, 0, -H / 2 + 8, won ? '승리!' : '패배', 100, '#ffffff', 14).setOrigin(0.5);
     const castle = scene.add.image(0, -H / 2 + 470, 'bg-castle').setOrigin(0.5, 1).setDisplaySize(495, 330);
     if (!won) castle.setTint(0x8a7a9c);
-    const message = addText(scene, 0, 0, won ? '마왕을 물리치고 왕국을 지켰어요!' : '왕국의 성문이 무너졌어요', 46).setOrigin(0.5);
+    const message = addText(scene, 0, 0, won ? '마왕을 물리치고 왕국을 지켰어요!' : '알렌의 레벨은 그대로 이어집니다', 42).setOrigin(0.5);
     this.add([this.shade, bg, title, castle, message]);
 
     const rows: [string, string][] = [
       ['도달 웨이브', `${session.wave} / ${BALANCE.finalWave}`],
       ['획득한 골드', session.earnedGold.toLocaleString('en-US')],
       ['처치한 몬스터', session.kills.toLocaleString('en-US')],
+      ['기사 알렌', `Lv.${session.profile.level}`],
     ];
     rows.forEach(([label, value], i) => {
-      const y = 88 + i * 88;
-      bg.fillStyle(0x241c48).fillRoundedRect(-W / 2 + 44, y - 38, W - 88, 76, 24);
+      const y = 74 + i * 74;
+      bg.fillStyle(0x241c48).fillRoundedRect(-W / 2 + 44, y - 32, W - 88, 64, 22);
       this.add([
         addText(scene, -W / 2 + 80, y, label, 42, '#cfc6ff').setOrigin(0, 0.5),
         addText(scene, W / 2 - 80, y, value, 50, '#ffe27a').setOrigin(1, 0.5),
       ]);
     });
 
-    this.retryButton = new Button(scene, 0, 424, { width: 560, height: 150, color: 0xffa91f, fontSize: 68, onClick: onRetry });
+    this.retryButton = new Button(scene, 0, 432, { width: 560, height: 140, color: 0xffa91f, fontSize: 68, onClick: onRetry });
     this.retryButton.label.setText('재도전');
     this.add(this.retryButton);
     this.setDepth(200).setAlpha(0);

@@ -8,6 +8,21 @@ export const FIELD = { width: 1000, height: 1000 } as const;
 
 export interface Point { x: number; y: number }
 
+/** 기사가 움직일 수 있는 범위와 시작·부활 위치 */
+export const KNIGHT_BOUNDS = { minX: 40, maxX: 960, minY: 62, maxY: 955 } as const;
+export const KNIGHT_START: Point = { x: 640, y: 125 };
+export const KNIGHT_REVIVE: Point = { x: 360, y: 885 };
+
+export type Obstacle = { type: 'circle'; x: number; y: number; r: number } | { type: 'rect'; x: number; y: number; w: number; h: number };
+/** 기사가 지나갈 수 없는 지형: 성, 차원문, 횃불. 지원 영웅이 서 있는 자리는 Battle 이 더한다 */
+export const OBSTACLES: readonly Obstacle[] = [
+  { type: 'rect', x: 0, y: 815, w: 236, h: 135 },
+  { type: 'circle', x: 66, y: 108, r: 46 },
+  { type: 'circle', x: 292, y: 806, r: 12 },
+  { type: 'circle', x: 292, y: 968, r: 12 },
+];
+export const HERO_BODY_RADIUS = 34;
+
 /** 몬스터 이동 경로: 왼쪽 위 차원문 → 영웅 진형을 빙 돌아 → 왼쪽 아래 성문 */
 export const PATH: readonly Point[] = [
   { x: 70, y: 115 },
