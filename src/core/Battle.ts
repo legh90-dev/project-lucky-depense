@@ -14,11 +14,18 @@ export interface Monster extends Point {
   distance: number;
   slowFactor: number;
   slowSeconds: number;
+  /** 등장 직후 멈춰 있는 시간 (보스의 포효) */
+  entranceSeconds: number;
+  /** 성문 앞에서 공격이 끝날 때까지 남은 시간. 아직 걷는 중이면 null */
+  gateSeconds: number | null;
 }
 
 /** 화면 연출용 알림. 규칙 계산에는 쓰이지 않는다. */
 export type BattleEvent =
-  | { type: 'attack'; slot: number; style: AttackStyle; targetUid: number; target: Point; travel: number }
+  /** 공격 동작 시작. windup 초 뒤에 release 가 온다 */
+  | { type: 'attack'; slot: number; hero: HeroDef; target: Point }
+  /** 타격·발사 순간. travel 초 뒤에 impact 가 온다 */
+  | { type: 'release'; slot: number; style: AttackStyle; targetUid: number; target: Point; travel: number }
   | { type: 'impact'; style: AttackStyle; at: Point; radius: number }
   | { type: 'hit'; uid: number; at: Point; damage: number; crit: boolean }
   | { type: 'kill'; monster: Monster; gold: number }
@@ -27,6 +34,12 @@ export type BattleEvent =
   | { type: 'waveStart'; wave: number; boss: boolean }
   | { type: 'waveClear'; wave: number; gold: number }
   | { type: 'end'; won: boolean };
+
+/** 덩치 큰 보스는 차원문에서 조금 나온 자리에 나타난다 */
+const BOSS_START = 60;
+
+/** 진행 중인 공격 동작 */
+interface Swing { hero: HeroDef; targetUid: number; seconds: number; strikesLeft: number }
 
 interface PendingHit { hero: HeroDef; damage: number; crit: boolean; seconds: number; targetUid: number; at: Point }
 
@@ -60,6 +73,7 @@ export class Battle {
   private nextUid = 1;
   private pending: PendingHit[] = [];
   private readonly cooldowns: number[] = [];
+  private readonly swings: (Swing | null)[] = [];
 
   constructor(private readonly hooks: BattleHooks) {}
 
@@ -73,15 +87,17 @@ export class Battle {
     this.spawnTimer = 0;
   }
 
-  /** 칸의 영웅이 바뀌면 호출한다. 새 영웅은 짧은 준비 후 공격한다. */
+  /** 칸의 영웅이 바뀌면 호출한다. 새 영웅은 등장 연출만큼 기다렸다가 공격한다. */
   resetSlot(slot: number): void {
-    this.cooldowns[slot] = 0.3;
+    this.swings[slot] = null;
+    this.cooldowns[slot] = 0.35;
   }
 
   step(dt: number): void {
     this.spawn(dt);
     this.move(dt);
     this.resolveHits(dt);
+    this.swing(dt);
     this.attack(dt);
   }
 
@@ -94,7 +110,8 @@ export class Battle {
     const hp = Math.round(def.hp * (def.boss ? this.wave.bossHpScale : this.wave.hpScale));
     const monster: Monster = {
       uid: this.nextUid++, def, hp, maxHp: hp, speed: def.speed * this.wave.speedScale,
-      distance: 0, slowFactor: 1, slowSeconds: 0, ...pointAt(0),
+      distance: def.boss ? BOSS_START : 0, slowFactor: 1, slowSeconds: 0,
+      entranceSeconds: def.boss ? BALANCE.bossEntrance : 0, gateSeconds: null, ...pointAt(def.boss ? BOSS_START : 0),
     };
     this.monsters.push(monster);
     if (def.boss) this.hooks.emit({ type: 'boss', monster });
@@ -102,19 +119,26 @@ export class Battle {
 
   private move(dt: number): void {
     for (const m of [...this.monsters]) {
-      m.distance += m.speed * m.slowFactor * dt;
       if (m.slowSeconds > 0 && (m.slowSeconds -= dt) <= 0) m.slowFactor = 1;
-      Object.assign(m, pointAt(m.distance));
-      if (m.distance < PATH_LENGTH) continue;
+      if (m.entranceSeconds > 0) {
+        m.entranceSeconds -= dt;
+        continue;
+      }
+      if (m.gateSeconds === null) {
+        m.distance = Math.min(PATH_LENGTH, m.distance + m.speed * m.slowFactor * dt);
+        Object.assign(m, pointAt(m.distance));
+        if (m.distance >= PATH_LENGTH) m.gateSeconds = BALANCE.gatePause + BALANCE.gateWindup;
+        continue;
+      }
+      // 성문 공격: 준비 동작이 끝나기 전에 쓰러뜨리면 막을 수 있다
+      if ((m.gateSeconds -= dt) > 0) continue;
       this.remove(m);
       this.hooks.onLeak(m);
     }
   }
 
   private attack(dt: number): void {
-    const board = this.hooks.board();
-    const { attackBonus } = auraOf(board);
-    board.forEach((hero, slot) => {
+    this.hooks.board().forEach((hero, slot) => {
       const cooldown = (this.cooldowns[slot] ?? 0) - dt;
       this.cooldowns[slot] = Math.max(0, cooldown);
       if (!hero || cooldown > 0) return;
@@ -123,12 +147,34 @@ export class Battle {
       if (!target) return;
       // 남은 음수 시간을 이월해서 실제 공격 속도가 데이터와 일치하게 한다
       this.cooldowns[slot] = 1 / hero.attacksPerSecond + Math.max(cooldown, -dt);
+      this.swings[slot] = { hero, targetUid: target.uid, seconds: hero.windup, strikesLeft: hero.strikes?.count ?? 1 };
+      this.hooks.emit({ type: 'attack', slot, hero, target: { x: target.x, y: target.y } });
+    });
+  }
+
+  /** 준비 동작을 진행하고, 타격 시점이 되면 피해를 내보낸다 */
+  private swing(dt: number): void {
+    const board = this.hooks.board();
+    const { attackBonus } = auraOf(board);
+    this.swings.forEach((swing, slot) => {
+      if (!swing) return;
+      // 준비 중에 판매·합성된 영웅의 공격은 취소된다
+      if (board[slot] !== swing.hero) return void (this.swings[slot] = null);
+      if ((swing.seconds -= dt) > 0) return;
+      const { hero } = swing;
+      swing.seconds += hero.strikes?.gap ?? 0;
+      if (--swing.strikesLeft <= 0) this.swings[slot] = null;
+      const from = heroPoint(slot);
+      // 준비 동작 중에 대상이 쓰러졌으면 다른 적을 노린다
+      const target = this.monsters.find((m) => m.uid === swing.targetUid) ?? this.findTarget(from, hero.range);
+      if (!target) return;
+      swing.targetUid = target.uid;
       const crit = !!hero.critChance && this.hooks.rng() < hero.critChance;
       const damage = Math.round(hero.attack * (1 + attackBonus) * (crit ? BALANCE.critMultiplier : 1));
       const at = { x: target.x, y: target.y };
       const travel = hero.projectileSpeed ? Math.hypot(at.x - from.x, at.y - from.y) / hero.projectileSpeed : 0;
       this.pending.push({ hero, damage, crit, seconds: travel, targetUid: target.uid, at });
-      this.hooks.emit({ type: 'attack', slot, style: hero.style, targetUid: target.uid, target: at, travel });
+      this.hooks.emit({ type: 'release', slot, style: hero.style, targetUid: target.uid, target: at, travel });
     });
   }
 

@@ -18,29 +18,35 @@ export function gameHeightFor(viewWidth: number, viewHeight: number): number {
 export interface ScreenLayout {
   topBarY: number;
   statusY: number;
-  /** 전장이 차지하는 화면 영역 */
-  field: { top: number; height: number };
-  board: { top: number; scale: number };
+  /** 전투 맵(전장 좌표 전체)이 놓이는 화면 영역 */
+  map: { top: number; height: number };
+  bannerY: number;
+  toastY: number;
   bottomPanelY: number;
   backgroundY: number;
 }
 
-/** 위에서부터 상단바 → 전투 상태줄 → 전장 → 성벽·배치판 → 하단 패널 순서로 쌓는다. */
-export function computeLayout(height: number, boardWidth: number, boardHeight: number): ScreenLayout {
+/** 길 위쪽에 보스가 설 수 있도록 상태줄과 맵 사이에 비워 두는 높이 */
+const MAP_HEADROOM = 96;
+/** 화면이 길어도 맵이 세로로 늘어져 보이지 않게 하는 상한. 남는 공간은 하늘이 된다 */
+const MAX_MAP_HEIGHT = 1420;
+
+/** 위에서부터 상단바 → 전투 상태줄 → 전투 맵 → 하단 패널 순서로 쌓는다. */
+export function computeLayout(height: number): ScreenLayout {
   const topBarY = SCREEN_MARGIN;
   const statusY = topBarY + TOP_BAR_HEIGHT + 14;
-  const fieldTop = statusY + STATUS_HEIGHT;
+  const areaTop = statusY + STATUS_HEIGHT;
   const bottomPanelY = height - BOTTOM_PANEL_HEIGHT - SCREEN_MARGIN;
-  const area = bottomPanelY - 22 - fieldTop;
-  const minField = 400;
-  const scale = Math.min(1, (area - minField) / boardHeight, (GAME_WIDTH - 2 * SCREEN_MARGIN) / boardWidth);
-  const fieldHeight = area - boardHeight * scale;
+  const mapBottom = bottomPanelY - 4;
+  const mapHeight = Math.min(MAX_MAP_HEIGHT, mapBottom - areaTop - MAP_HEADROOM);
+  const top = mapBottom - mapHeight;
   return {
     topBarY,
     statusY,
-    field: { top: fieldTop, height: fieldHeight },
-    board: { top: fieldTop + fieldHeight, scale },
+    map: { top, height: mapHeight },
+    bannerY: areaTop + 100,
+    toastY: bottomPanelY - 74,
     bottomPanelY,
-    backgroundY: fieldTop + 10 - BG_HORIZON,
+    backgroundY: top - 26 - BG_HORIZON,
   };
 }

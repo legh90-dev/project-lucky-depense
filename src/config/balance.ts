@@ -10,10 +10,10 @@ export const BALANCE = {
   prepareSeconds: 5,
   /** 웨이브마다 체력에 곱해지는 배율 */
   hpGrowth: 1.2,
-  bossHpGrowth: 1.19,
+  bossHpGrowth: 1.178,
   /** 이 웨이브 이후로는 상위 등급 영웅의 성장에 맞춰 체력이 추가로 증가한다 */
   lateWave: 9,
-  lateHpBonus: 0.42,
+  lateHpBonus: 0.43,
   /** 치명타 피해 배율 */
   critMultiplier: 2,
   /** 지원 효과 중첩 상한 */
@@ -21,6 +21,11 @@ export const BALANCE = {
   maxGuard: 0.5,
   /** 보스에게는 감속이 절반만 적용된다 */
   bossSlowResist: 0.5,
+  /** 보스가 차원문 앞에서 포효하며 멈춰 있는 시간(초) */
+  bossEntrance: 1.4,
+  /** 성문 앞에 멈춰 선 시간과, 그 뒤 공격 준비 동작 시간(초). 준비가 끝나는 순간 왕국이 피해를 입는다 */
+  gatePause: 0.3,
+  gateWindup: 0.55,
   startGold: 200,
   summonCost: 20,
   /** 임시 자동 골드 수입 */

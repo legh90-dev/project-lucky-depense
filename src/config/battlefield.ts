@@ -1,22 +1,19 @@
 import { BALANCE } from './balance';
 
 /**
- * 전투 계산용 좌표계. 화면 크기와 무관하게 항상 1000×600 이므로
- * 기기마다 난이도가 달라지지 않는다. 화면 변환은 BattleView 가 맡는다.
+ * 전투 계산용 좌표계. 화면 크기와 무관하게 항상 1000×1000 이므로
+ * 기기마다 난이도가 달라지지 않는다. 화면 변환은 MapView 가 맡는다.
  */
-export const FIELD = { width: 1000, height: 600 } as const;
+export const FIELD = { width: 1000, height: 1000 } as const;
 
 export interface Point { x: number; y: number }
 
-/** 몬스터 이동 경로: 왼쪽 위 차원문 → 지그재그 → 성문 */
+/** 몬스터 이동 경로: 왼쪽 위 차원문 → 영웅 진형을 빙 돌아 → 왼쪽 아래 성문 */
 export const PATH: readonly Point[] = [
-  { x: 70, y: 140 },
-  { x: 880, y: 140 },
-  { x: 880, y: 305 },
-  { x: 130, y: 305 },
-  { x: 130, y: 465 },
-  { x: 500, y: 465 },
-  { x: 500, y: 600 },
+  { x: 70, y: 115 },
+  { x: 900, y: 115 },
+  { x: 900, y: 885 },
+  { x: 250, y: 885 },
 ];
 
 const segments = PATH.slice(1).map((to, i) => {
@@ -37,8 +34,8 @@ export function pointAt(distance: number): Point {
   return { ...PATH[PATH.length - 1]! };
 }
 
-/** 영웅의 사거리 기준점. 뒷줄도 쓸모 있도록 줄 간격을 좁게 잡았다. */
+/** 영웅이 서는 자리(발끝). 사거리도 이 점에서 잰다. 길이 진형을 둘러싸므로 어느 칸이든 닿는 구간이 있다. */
 export function heroPoint(slot: number): Point {
   const col = slot % BALANCE.boardCols, row = Math.floor(slot / BALANCE.boardCols);
-  return { x: 180 + col * 320, y: 640 + row * 20 };
+  return { x: 155 + col * 260, y: 345 + row * 190 };
 }

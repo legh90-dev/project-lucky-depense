@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { IMAGE_ASSETS } from '../config/assets';
+import { IMAGE_ASSETS, SHEET_ASSETS } from '../config/assets';
 import { GAME_WIDTH } from '../config/layout';
 import { COLOR, addText } from '../ui/theme';
 
@@ -30,5 +30,6 @@ export class PreloadScene extends Phaser.Scene {
       if (path.endsWith('.svg')) this.load.svg(key, path, svgSize);
       else this.load.image(key, path);
     }
+    for (const { key, path, frame } of SHEET_ASSETS) this.load.spritesheet(key, path, frame);
   }
 }

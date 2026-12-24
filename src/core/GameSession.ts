@@ -221,6 +221,8 @@ export class GameSession {
   }
 
   private emit(event: BattleEvent): void {
+    // 승패가 정해진 뒤 같은 계산 단계에 남아 있던 타격은 알리지 않는다
+    if (this.isOver && event.type !== 'end') return;
     for (const listener of this.battleListeners) listener(event);
   }
 

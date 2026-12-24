@@ -29,7 +29,8 @@ function arena(heroes: HeroDef[], wave: WaveDef, rng = () => 0.99) {
   };
   return { battle, events, leaks, kills, run, place };
 }
-const NEAR_GATE = PATH_LENGTH - 140;
+/** 첫 두 칸의 영웅이 모두 닿는 위쪽 길 */
+const IN_RANGE = 300;
 const hits = (events: BattleEvent[]) => events.filter((e) => e.type === 'hit');
 
 describe('몬스터 데이터와 이동', () => {
@@ -43,8 +44,11 @@ describe('몬스터 데이터와 이동', () => {
     expect(pointAt(PATH_LENGTH + 5)).toEqual(PATH.at(-1));
     const a = arena([], waveOf(['slime']));
     a.run(PATH_LENGTH / MONSTERS.slime.speed - 1);
-    expect([a.battle.monsters.length, a.leaks.length]).toEqual([1, 0]);
-    a.run(2);
+    expect([a.battle.monsters.length, a.leaks.length, a.battle.monsters[0]!.gateSeconds]).toEqual([1, 0, null]);
+    a.run(1.4);
+    // 성문에 닿자마자 피해를 주지 않고, 멈춰 서서 공격 동작을 마친 뒤에 피해를 준다
+    expect([a.battle.monsters[0]!.distance, a.leaks.length]).toEqual([PATH_LENGTH, 0]);
+    a.run(1);
     expect([a.battle.monsters.length, a.leaks.length, a.battle.remaining]).toEqual([0, 1, 0]);
   });
 });
@@ -57,15 +61,16 @@ describe('영웅 자동 공격', () => {
         heroes[slot] = hero;
         // 가장 구석 칸에서도 닿는 구간이 있는지, 실제로 한 번 통과시켜 확인한다
         const a = arena(heroes, waveOf(['golem']));
-        a.run(PATH_LENGTH / MONSTERS.golem.speed + 1);
+        a.run(PATH_LENGTH / MONSTERS.golem.speed + 2);
         expect(hits(a.events).length, `${hero.id}@${slot}`).toBeGreaterThan(0);
       }
     }
   });
   it('사거리 밖의 적은 공격하지 않는다', () => {
     const a = arena([heroOf('squire')], waveOf(['golem']));
-    a.place(0);
-    const p = pointAt(0), h = heroPoint(0);
+    a.place(1200); // 오른쪽 길
+    a.events.length = 0;
+    const p = pointAt(1200), h = heroPoint(0);
     expect(Math.hypot(p.x - h.x, p.y - h.y)).toBeGreaterThan(heroOf('squire').range);
     a.run(3);
     expect(a.events.filter((e) => e.type === 'attack')).toHaveLength(0);
@@ -73,27 +78,73 @@ describe('영웅 자동 공격', () => {
   it('데이터의 공격 속도대로 공격한다', () => {
     for (const id of ['archer', 'assassin', 'bomber']) {
       const a = arena([heroOf(id)], waveOf(['golem'], { hpScale: 1e6 }));
-      a.place(NEAR_GATE - 400);
+      a.place(IN_RANGE);
       a.events.length = 0;
       a.run(20);
       const n = a.events.filter((e) => e.type === 'attack').length;
       expect(Math.abs(n - heroOf(id).attacksPerSecond * 20), id).toBeLessThanOrEqual(1.5);
     }
   });
+  it('준비 동작이 끝나는 순간에 발사하고, 투사체가 닿을 때 피해가 들어간다', () => {
+    for (const hero of HEROES) {
+      const a = arena([], waveOf(['golem'], { hpScale: 1e6 }));
+      a.place(PATH_LENGTH - 1);
+      const at: Record<string, number[]> = { attack: [], release: [], hit: [] };
+      const slot = 6, board = Array.from({ length: BOARD_SIZE }, (_, i) => (i === slot ? hero : null));
+      let now = 0, travel = 0;
+      const b = new Battle({ board: () => board, rng: () => 0.99, onKill: () => {}, onLeak: () => {}, emit: (e) => {
+        at[e.type]?.push(now);
+        if (e.type === 'release') travel = e.travel;
+      } });
+      b.monsters.push(...a.battle.monsters);
+      for (let i = 0; i < Math.floor(1 / hero.attacksPerSecond / DT) - 1; i++) { now = i * DT; b.step(DT); }
+      const strikes = hero.strikes?.count ?? 1;
+      expect([at.attack!.length, at.release!.length, at.hit!.length], hero.id).toEqual([1, strikes, strikes]);
+      expect(Math.abs(at.release![0]! - at.attack![0]! - hero.windup), hero.id).toBeLessThanOrEqual(DT + 1e-6);
+      expect(Math.abs(at.hit!.at(-1)! - at.release!.at(-1)! - travel), hero.id).toBeLessThanOrEqual(DT + 1e-6);
+      // 다음 공격이 시작되기 전에 동작이 끝나야 한다
+      expect(hero.windup + (hero.strikes ? hero.strikes.gap : 0), hero.id).toBeLessThan(1 / hero.attacksPerSecond);
+    }
+  });
+  it('준비 동작 중에 영웅이 사라지면 공격이 취소되고, 대상이 쓰러지면 다른 적을 노린다', () => {
+    const board: (HeroDef | null)[] = Array(BOARD_SIZE).fill(null);
+    const start = () => {
+      const a = arena([], waveOf(['golem', 'golem'], { hpScale: 1e6 }));
+      a.place(PATH_LENGTH - 1);
+      const events: BattleEvent[] = [];
+      const b = new Battle({ board: () => board, rng: () => 0.99, onKill: () => {}, onLeak: () => {}, emit: (e) => events.push(e) });
+      b.monsters.push(...a.battle.monsters);
+      board[7] = heroOf('bomber');
+      b.step(DT);
+      expect(events.map((e) => e.type)).toEqual(['attack']);
+      return { b, events, run: () => { for (let i = 0; i < 20; i++) b.step(DT); } };
+    };
+    const sold = start();
+    board[7] = null;
+    sold.run();
+    expect(sold.events).toHaveLength(1);
+    const retarget = start();
+    const first = retarget.b.monsters.shift()!;
+    retarget.run();
+    const release = retarget.events.find((e) => e.type === 'release');
+    expect(release).toMatchObject({ targetUid: retarget.b.monsters[0]!.uid });
+    expect(first.uid).not.toBe(retarget.b.monsters[0]!.uid);
+  });
   it('성문에 가장 가까운 적을 먼저 노린다', () => {
     const a = arena([heroOf('archer')], waveOf(['golem', 'golem']));
-    a.place(NEAR_GATE - 300);
+    a.place(IN_RANGE);
     const lead = a.battle.monsters[1]!;
-    lead.distance += 100;
-    a.events.length = 0;
+    Object.assign(lead, { distance: IN_RANGE + 100, ...pointAt(IN_RANGE + 100) });
     a.run(1);
-    const targets = a.events.flatMap((e) => (e.type === 'attack' ? [e.targetUid] : []));
+    a.events.length = 0;
+    a.run(2);
+    const targets = a.events.flatMap((e) => (e.type === 'release' ? [e.targetUid] : []));
     expect(new Set(targets)).toEqual(new Set([lead.uid]));
   });
   it('단일 공격은 1마리, 범위 공격은 뭉친 적 모두에게 피해를 준다', () => {
     const victims = (id: string) => {
       const a = arena([heroOf(id)], waveOf(['golem', 'golem', 'golem'], { hpScale: 1e6 }));
-      a.place(NEAR_GATE - 200);
+      a.place(IN_RANGE);
       a.events.length = 0;
       a.run(3);
       return new Set(hits(a.events).map((e) => e.type === 'hit' && e.uid)).size;
@@ -104,24 +155,24 @@ describe('영웅 자동 공격', () => {
   it('빙결술사는 적을 느리게 하고, 보스에게는 절반만 적용되며, 시간이 지나면 풀린다', () => {
     for (const [id, factor] of [['golem', 0.5], ['demonlord', 0.75]] as const) {
       const a = arena([heroOf('frostmage')], waveOf([id], { hpScale: 1e6, bossHpScale: 1e6 }));
-      a.place(NEAR_GATE - 200);
+      a.place(IN_RANGE);
       a.run(1.5);
       const m = a.battle.monsters[0]!;
       expect(m.slowFactor).toBe(factor);
-      Object.assign(m, { distance: 810, ...pointAt(810) }); // 사거리 밖(오른쪽 위)으로
+      Object.assign(m, { distance: 950, ...pointAt(950) }); // 사거리 밖(오른쪽 위)으로
       a.run(3.5);
       expect(m.slowFactor).toBe(1);
     }
   });
   it('암살자는 치명타로 2배 피해를 준다', () => {
     const a = arena([heroOf('assassin')], waveOf(['golem'], { hpScale: 1e6 }), () => 0);
-    a.place(NEAR_GATE - 200);
-    a.run(1);
+    a.place(IN_RANGE);
+    a.run(1.2);
     expect(hits(a.events)[0]).toMatchObject({ crit: true, damage: heroOf('assassin').attack * BALANCE.critMultiplier });
   });
   it('성기사는 아군 공격력을 높이고, 중첩에는 상한이 있다', () => {
     const a = arena([heroOf('archer'), heroOf('paladin')], waveOf(['golem'], { hpScale: 1e6 }));
-    a.place(NEAR_GATE - 200);
+    a.place(IN_RANGE);
     a.run(2);
     const damages = hits(a.events).map((e) => (e.type === 'hit' ? e.damage : 0));
     expect(damages).toContain(Math.round(heroOf('archer').attack * 1.12));

@@ -1,5 +1,6 @@
-import { MONSTERS } from '../data/monsters';
 import { HEROES } from '../data/heroes';
+import { MONSTERS } from '../data/monsters';
+import { FX_CELL, frameSizeOf } from './animations';
 
 export interface ImageAsset {
   key: string;
@@ -8,52 +9,39 @@ export interface ImageAsset {
   /** svg 일 때만 사용하는 렌더링 크기 */
   svgSize?: { width: number; height: number };
 }
+export interface SheetAsset {
+  key: string;
+  path: string;
+  frame: { frameWidth: number; frameHeight: number };
+}
 
-export const monsterTexture = (monsterId: string): string => `monster-${monsterId}`;
-export const heroTexture = (heroId: string): string => `hero-${heroId}`;
+/** 영웅·몬스터의 스프라이트시트 키 */
+export const spriteKey = (id: string): string => `sprite-${id}`;
 
-/**
- * 정식 이미지로 교체하는 방법:
- * 1) public/assets 아래에 파일을 넣고  2) 이 표의 path 만 바꾼다.
- * 영웅은 정사각형, 발끝이 아래쪽에 오는 투명 배경 이미지를 기준으로 한다.
- */
-const HERO_IMAGE_PATHS: Record<string, string> = {
-  squire: 'assets/heroes/squire.svg',
-  archer: 'assets/heroes/archer.svg',
-  apprentice: 'assets/heroes/apprentice.svg',
-  bomber: 'assets/heroes/bomber.svg',
-  paladin: 'assets/heroes/paladin.svg',
-  assassin: 'assets/heroes/assassin.svg',
-  frostmage: 'assets/heroes/frostmage.svg',
-  dragonknight: 'assets/heroes/dragonknight.svg',
-};
-
-/** 몬스터는 오른쪽을 바라보는 정사각형 이미지를 기준으로 한다. (왼쪽으로 갈 때 자동 반전) */
-const MONSTER_IMAGE_PATHS: Record<string, string> = {
-  slime: 'assets/monsters/slime.svg',
-  bat: 'assets/monsters/bat.svg',
-  goblin: 'assets/monsters/goblin.svg',
-  skeleton: 'assets/monsters/skeleton.svg',
-  golem: 'assets/monsters/golem.svg',
-  demonlord: 'assets/monsters/demonlord.svg',
-};
-
+/** 한 장짜리 이미지 */
 export const IMAGE_ASSETS: readonly ImageAsset[] = [
   { key: 'bg-field', path: 'assets/background/field.svg', svgSize: { width: 1080, height: 3400 } },
   { key: 'bg-castle', path: 'assets/background/castle.svg', svgSize: { width: 900, height: 600 } },
-  { key: 'bg-wall', path: 'assets/background/wall.svg', svgSize: { width: 1032, height: 150 } },
-  { key: 'bg-portal', path: 'assets/background/portal.svg', svgSize: { width: 160, height: 200 } },
+  { key: 'bg-portal', path: 'assets/background/portal.svg', svgSize: { width: 240, height: 300 } },
+  { key: 'bg-map', path: 'assets/background/map.webp' },
+  { key: 'bg-tree', path: 'assets/background/tree.webp' },
+  { key: 'bg-bush', path: 'assets/background/bush.webp' },
+  { key: 'bg-rock', path: 'assets/background/rock.webp' },
   { key: 'icon-coin', path: 'assets/ui/coin.svg', svgSize: { width: 96, height: 96 } },
   { key: 'icon-heart', path: 'assets/ui/heart.svg', svgSize: { width: 96, height: 96 } },
   { key: 'icon-summon', path: 'assets/ui/summon.svg', svgSize: { width: 96, height: 96 } },
-  ...HEROES.map((hero) => ({
-    key: heroTexture(hero.id),
-    path: HERO_IMAGE_PATHS[hero.id] ?? `assets/heroes/${hero.id}.png`,
-    svgSize: { width: 256, height: 256 },
-  })),
-  ...Object.keys(MONSTERS).map((id) => ({
-    key: monsterTexture(id),
-    path: MONSTER_IMAGE_PATHS[id] ?? `assets/monsters/${id}.png`,
-    svgSize: { width: 240, height: 240 },
+];
+
+const square = (size: number) => ({ frameWidth: size, frameHeight: size });
+
+/**
+ * 여러 동작이 들어 있는 스프라이트시트. 칸 배치와 동작 순서는 config/animations.ts 에 있다.
+ * 같은 규격으로 그린 정식 그림을 같은 파일 이름으로 덮어쓰면 코드 수정 없이 교체된다.
+ */
+export const SHEET_ASSETS: readonly SheetAsset[] = [
+  { key: 'fx', path: 'assets/fx/effects.webp', frame: square(FX_CELL) },
+  { key: 'bg-torch', path: 'assets/background/torch.webp', frame: { frameWidth: 80, frameHeight: 170 } },
+  ...[...HEROES.map((h) => h.id), ...Object.keys(MONSTERS)].map((id) => ({
+    key: spriteKey(id), path: `assets/sprites/${id}.webp`, frame: square(frameSizeOf(id)),
   })),
 ];
