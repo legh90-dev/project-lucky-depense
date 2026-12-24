@@ -1,0 +1,33 @@
+/* 캔버스는 필요한 글자 조각을 스스로 불러오지 못하므로 한글 통합 파일을 사용한다 */
+@font-face {
+  font-family: Jua;
+  src: url('@fontsource/jua/files/jua-korean-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: Jua;
+  src: url('@fontsource/jua/files/jua-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #2b2350;
+  overscroll-behavior: none;
+}
+
+/* 노치·홈 인디케이터 영역을 피해서 캔버스를 배치한다 */
+#game {
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#game canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
